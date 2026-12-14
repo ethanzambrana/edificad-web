@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111F">
+  <title>EDIFICAD — Análisis Sismorresistente, Memoria de Cálculo y Planos Estructurales</title>
+  <meta name="description" content="EDIFICAD: programa boliviano para el análisis y diseño de edificios sismorresistentes. Importa ejes DXF, exporta a ETABS, genera memoria de cálculo normativa y planos estructurales en AutoCAD.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+  <header class="site-header">
+    <nav class="nav-wrap" aria-label="Navegación principal">
+      <a class="brand" href="#inicio" aria-label="EDIFICAD inicio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="36" height="36" fill="none">
+            <rect x="2" y="2" width="32" height="32" rx="4" fill="#0D1E36" stroke="#2D7FF9" stroke-width="1.5"/>
+            <path d="M9 26V10h10v3.5h-6.2v2.8h5.2v3.3h-5.2v2.9H19V26H9Z" fill="#F5B727"/>
+            <path d="M21.5 10H27v16h-5.5M21.5 15.5H27M21.5 21H27" stroke="#60A5FA" stroke-width="1.8" stroke-linecap="square"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>EDIFI<span>CAD</span></strong>
+          <small>INNOVACIÓN · DISEÑO · CONSTRUCCIÓN</small>
+        </span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#flujo">Flujo técnico</a>
+        <a href="#videos">Demostraciones</a>
+        <a href="#creadores">Creadores</a>
+        <a href="#asesoras">Asesoras</a>
+        <a href="#sugerencias">Sugerencias</a>
+      </div>
+
+      <div class="nav-actions">
+        <a class="btn btn-gold btn-sm" href="#asesoras">Solicitar demo <span>↗</span></a>
+        <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </nav>
+
+    <div id="mobile-menu" class="mobile-menu" hidden>
+      <a href="#flujo">01 · Flujo técnico</a>
+      <a href="#videos">02 · Demostraciones en video</a>
+      <a href="#creadores">03 · Creadores y normativa</a>
+      <a href="#asesoras">04 · Asesoras comerciales</a>
+      <a href="#sugerencias">05 · Buzón de sugerencias</a>
+      <a class="mobile-cta" href="#asesoras">Solicitar demostración ↗</a>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- ==================================================================
+         HERO: Video 6 como presentación inicial + propuesta técnica directa
+         ================================================================== -->
+    <section id="inicio" class="hero">
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="wrap hero-layout">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span>DISEÑO SISMORRESISTENTE · HECHO EN BOLIVIA</span>
+          </div>
+          <h1>Del modelo en planta a la <em>memoria</em> y los <em>planos estructurales</em>.</h1>
+          <p class="hero-lede">
+            <strong>EDIFICAD</strong> es el programa creado por ingenieros bolivianos para analizar y diseñar edificios sismorresistentes sin fricción: importa ejes desde DXF, controla punzonamiento y flecha total, exporta a ETABS y genera tu memoria de cálculo y planos listos para AutoCAD.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-gold" href="#asesoras">Solicitar demostración <span>↗</span></a>
+            <a class="btn btn-outline" href="#videos">Ver el software en acción <span>↓</span></a>
+          </div>
+
+          <dl class="hero-metrics" aria-label="Capacidades verificadas">
+            <div>
+              <dt>TIEMPO DE DISEÑO</dt>
+              <dd>~30 min</dd>
+              <span>Edificaciones convencionales de hasta 4 niveles</span>
+            </div>
+            <div>
+              <dt>NORMATIVAS</dt>
+              <dd>NBDS-23 / ACI</dd>
+              <span>NB 1225001, ACI 318-19 y ASCE 7-16 en memoria</span>
+            </div>
+            <div>
+              <dt>ENTREGABLES</dt>
+              <dd>ETABS + DXF</dd>
+              <span>Modelo 3D, memoria editable en Word y planos</span>
+            </div>
+          </dl>
+        </div>
+
+        <aside class="hero-stage" aria-label="Video inicial de presentación de EDIFICAD">
+          <div class="stage-frame">
+            <div class="stage-bar">
+              <span class="stage-live"><i aria-hidden="true"></i> VIDEO INICIAL · PRESENTACIÓN EN OBRA</span>
+              <span class="stage-code">EDIFICAD // 00</span>
+            </div>
+            <div class="hero-video-wrap">
+              <video
+                id="hero-video"
+                class="hero-video"
+                src="media/6.mp4"
+                controls
+                playsinline
+                preload="metadata"
+                aria-label="Ing. Reynaldo Zambrana presentando EDIFICAD frente a una edificación real">
+              </video>
+            </div>
+            <div class="stage-footer">
+              <div>
+                <strong>Ing. Reynaldo Zambrana</strong>
+                <span>Creador de EDIFICAD · Edificios de hasta 4 niveles en 30 min</span>
+              </div>
+              <a href="#videos" class="stage-jump">Ver 6 demos más ↓</a>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="spec-strip" aria-label="Módulos integrados">
+        <div class="wrap spec-strip-inner">
+          <span>IMPORTACIÓN DXF</span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>LOSAS RETICULARES Y ÁBACOS</span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>CONTROL DE FLECHA TOTAL</span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>EXPORTACIÓN DIRECTA A ETABS</span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>MEMORIA DE CÁLCULO EN WORD</span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>PLANOS EN AUTO-CAD</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         SECCIÓN CLARA DE PAPEL TÉCNICO: Flujo interactivo del ingeniero
+         ================================================================== -->
+    <section id="flujo" class="paper-section">
+      <div class="wrap">
+        <div class="section-head section-head--light">
+          <p class="eyebrow eyebrow--light">01 — FLUJO DE INGENIERÍA</p>
+          <h2>Pensado para el trabajo real de gabinete y obra.</h2>
+          <p>Explora las cuatro etapas dentro de EDIFICAD: desde los ejes arquitectónicos hasta el expediente estructural completo.</p>
+        </div>
+
+        <div class="workflow-board">
+          <div class="workflow-tabs" role="tablist" aria-label="Etapas del flujo en EDIFICAD">
+            <button class="workflow-tab is-active" type="button" role="tab" aria-selected="true" data-stage="modelado">
+              <span class="tab-index">01</span>
+              <span>
+                <strong>Importación DXF y modelado 3D</strong>
+                <small>Columnas, vigas, ascensores, losas LR-30 y escaleras</small>
+              </span>
+            </button>
+
+            <button class="workflow-tab" type="button" role="tab" aria-selected="false" data-stage="analisis">
+              <span class="tab-index">02</span>
+              <span>
+                <strong>Sismo, punzonamiento y control de flecha</strong>
+                <small>Ábacos, mapas de verificación y exportación a ETABS</small>
+              </span>
+            </button>
+
+            <button class="workflow-tab" type="button" role="tab" aria-selected="false" data-stage="memoria">
+              <span class="tab-index">03</span>
+              <span>
+                <strong>Memoria de cálculo normativa</strong>
+                <small>Documento editable en Word con NB 1225001, ACI 318-19 y NBDS-23</small>
+              </span>
+            </button>
+
+            <button class="workflow-tab" type="button" role="tab" aria-selected="false" data-stage="planos">
+              <span class="tab-index">04</span>
+              <span>
+                <strong>Planos estructurales en DXF</strong>
+                <small>Implantación, zapatas, vigas, losas y detalles constructivos</small>
+              </span>
+            </button>
+          </div>
+
+          <div class="workflow-inspector" id="workflow-inspector" aria-live="polite">
+            <!-- Rellenado y actualizado limpiamente por app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         VIDEOS ORDENADOS DE MAYOR A MENOR IMPACTO TÉCNICO
+         ================================================================== -->
+    <section id="videos" class="videos-section">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">02 — DEMOSTRACIONES EN VIDEO</p>
+          <h2>Míralo modelar, verificar y entregar planos.</h2>
+          <p>Ordenamos los videos desde la demostración técnica más completa del programa hasta la visión de sus creadores. Selecciona cualquier pieza para verla en detalle.</p>
+        </div>
+
+        <div class="cinema-grid">
+          <div class="cinema-stage">
+            <div class="cinema-screen" id="cinema-screen" data-aspect="landscape">
+              <video
+                id="main-video"
+                src="media/5.mp4"
+                controls
+                playsinline
+                preload="metadata"
+                aria-label="Reproductor principal de demostraciones de EDIFICAD">
+              </video>
+            </div>
+            <div class="cinema-meta">
+              <div class="cinema-meta-top">
+                <span class="tag-pill" id="active-video-tag">01 · FLUJO COMPLETO HD</span>
+                <span class="format-badge" id="active-video-format">PANTALLA SOFTWARE · 16:9</span>
+              </div>
+              <h3 id="active-video-title">Recorrido completo: de ejes DXF a ETABS, Memoria y Planos AutoCAD</h3>
+              <p id="active-video-desc">Demostración directa dentro de EDIFICAD: inserción de columnas, caja de ascensor, vigas, losas reticulares, ábacos, vista 3D multipiso, memoria de cálculo normativa y exportación DXF.</p>
+              <ul class="cinema-highlights" id="active-video-points">
+                <li>Importación DXF y copiado rápido de plantas</li>
+                <li>Vista 3D estructural integrada</li>
+                <li>Salida directa a Word y planos AutoCAD</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="playlist-panel">
+            <div class="playlist-head">
+              <span>LISTA PRIORIZADA</span>
+              <small>De mayor impacto a detalle</small>
+            </div>
+            <div id="video-playlist" class="playlist-items" role="list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         CREADORES Y FOLLETO OFICIAL CON QR
+         ================================================================== -->
+    <section id="creadores" class="creators-section">
+      <div class="wrap creators-grid">
+        <div class="creators-copy">
+          <p class="eyebrow">03 — RESPALDO INGENIERIL</p>
+          <h2>Hecho en Bolivia, por ingenieros bolivianos, para el mundo.</h2>
+          <p class="creators-lead">
+            Detrás de <strong>EDIFICAD</strong> están especialistas en análisis y diseño estructural que viven el cálculo real en obra y gabinete, cuidando la normativa local y la eficiencia constructiva.
+          </p>
+
+          <div class="creators-cards">
+            <article class="creator-card">
+              <span class="creator-role">CO-CREADOR · DISEÑO SISMORRESISTENTE</span>
+              <h3>Ing. Reynaldo Zambrana</h3>
+              <p>Ingeniero estructural, investigador y desarrollador de software aplicado a normativa boliviana e internacional.</p>
+            </article>
+            <article class="creator-card">
+              <span class="creator-role">CO-CREADOR · ANÁLISIS ESTRUCTURAL</span>
+              <h3>Ing. Patrick Putnam</h3>
+              <p>Especialista en modelación estructural, exposición técnica y aplicación práctica en edificios sismorresistentes.</p>
+            </article>
+          </div>
+
+          <div class="norms-bar" aria-label="Normas y criterios">
+            <span>Diseño estructural confiable</span>
+            <span>Análisis sísmico de alto nivel</span>
+            <span>Cumplimiento de normas</span>
+          </div>
+        </div>
+
+        <figure class="flyer-card">
+          <img src="media/4.jpeg" alt="Folleto oficial de EDIFICAD con código QR de WhatsApp y datos de demostración" loading="lazy">
+          <figcaption>
+            <div>
+              <strong>Afiche oficial y QR directo</strong>
+              <span>Escanea o descarga para compartir con tu equipo</span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="open-flyer-btn">Ampliar QR ↗</button>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         VENDEDORAS / ASESORAS COMERCIALES
+         Noelia Coca (foto en blanco por ahora) y Alicia Morales (con foto)
+         ================================================================== -->
+    <section id="asesoras" class="advisors-section">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">04 — DEMOSTRACIONES Y LICENCIAS</p>
+          <h2>Coordina tu demostración con nuestras asesoras.</h2>
+          <p>Elige el motivo de tu consulta y comunícate directamente por WhatsApp o llamada con Noelia o Alicia para coordinar una presentación en vivo del programa.</p>
+        </div>
+
+        <div class="inquiry-builder" aria-label="Personalizar mensaje de consulta">
+          <label for="inquiry-topic">¿Qué deseas consultar?</label>
+          <div class="topic-chips" id="topic-chips" role="group" aria-label="Motivo de consulta">
+            <button type="button" class="topic-chip is-active" data-topic="Solicitar una demostración en vivo de EDIFICAD">Demostración en vivo</button>
+            <button type="button" class="topic-chip" data-topic="Consultar precios y planes de licencia de EDIFICAD">Precios y licencia</button>
+            <button type="button" class="topic-chip" data-topic="Consultar compatibilidad, exportación a ETABS y planos AutoCAD">ETABS y planos DXF</button>
+            <button type="button" class="topic-chip" data-topic="Consultar capacitación o presentación para estudio / empresa">Capacitación / empresa</button>
+          </div>
+          <input type="hidden" id="inquiry-topic" value="Solicitar una demostración en vivo de EDIFICAD">
+        </div>
+
+        <div class="advisors-grid">
+          <article class="advisor-card">
+            <div class="advisor-media advisor-media--blank" aria-label="Fotografía de Lic. Noelia Coca pendiente por agregar">
+              <div class="blank-portrait">
+                <span class="blank-badge">FOTO PENDIENTE</span>
+                <div class="blank-silhouette" aria-hidden="true">
+                  <svg viewBox="0 0 64 64" width="56" height="56" fill="none">
+                    <circle cx="32" cy="24" r="11" stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M13 53c3.5-9.5 11.2-14 19-14s15.5 4.5 19 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <small>Espacio reservado para fotografía oficial</small>
+              </div>
+            </div>
+            <div class="advisor-body">
+              <span class="advisor-tag">ASESORA COMERCIAL · EDIFICAD</span>
+              <h3>Lic. Noelia Coca</h3>
+              <p class="advisor-phone">
+                <span aria-hidden="true">WhatsApp / Tel:</span>
+                <a href="tel:+59173447992">+591 73447992</a>
+              </p>
+              <p class="advisor-desc">Coordinación de demostraciones personalizadas, condiciones de licencia y atención directa a profesionales y empresas.</p>
+              <div class="advisor-actions">
+                <a
+                  class="btn btn-whatsapp"
+                  data-advisor-wa="59173447992"
+                  data-advisor-name="Lic. Noelia Coca"
+                  href="https://wa.me/59173447992?text=Hola%20Lic.%20Noelia%20Coca%2C%20quisiera%20solicitar%20una%20demostraci%C3%B3n%20en%20vivo%20de%20EDIFICAD."
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  Escribir a Noelia ↗
+                </a>
+                <a class="btn btn-outline btn-sm" href="tel:+59173447992">Llamar</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="advisor-card">
+            <div class="advisor-media">
+              <img src="media/foto%20de%20alicia.jpg" alt="Lic. Alicia Morales, asesora comercial de EDIFICAD" loading="lazy">
+            </div>
+            <div class="advisor-body">
+              <span class="advisor-tag">ASESORA COMERCIAL · EDIFICAD</span>
+              <h3>Lic. Alicia Morales</h3>
+              <p class="advisor-phone">
+                <span aria-hidden="true">WhatsApp / Tel:</span>
+                <a href="tel:+59175770321">+591 75770321</a>
+              </p>
+              <p class="advisor-desc">Asesoramiento sobre alcances del programa, agenda de demostraciones técnicas y gestión de activación para tu equipo.</p>
+              <div class="advisor-actions">
+                <a
+                  class="btn btn-whatsapp"
+                  data-advisor-wa="59175770321"
+                  data-advisor-name="Lic. Alicia Morales"
+                  href="https://wa.me/59175770321?text=Hola%20Lic.%20Alicia%20Morales%2C%20quisiera%20solicitar%20una%20demostraci%C3%B3n%20en%20vivo%20de%20EDIFICAD."
+                  target="_blank"
+                  rel="noopener noreferrer">
+                  Escribir a Alicia ↗
+                </a>
+                <a class="btn btn-outline btn-sm" href="tel:+59175770321">Llamar</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         BUZÓN PRIVADO DE SUGERENCIAS (SOLO PARA EL EQUIPO / DUEÑO)
+         ================================================================== -->
+    <section id="sugerencias" class="suggestions-section">
+      <div class="wrap suggestions-grid">
+        <div class="suggestions-copy">
+          <p class="eyebrow">05 — USUARIO · SUGERENCIAS PRIVADAS</p>
+          <h2>Ayúdanos a construir la próxima versión de EDIFICAD.</h2>
+          <p>
+            ¿Eres ingeniero, constructor o estudiante y te gustaría proponer una función, norma, tipo de plano o mejora en el flujo de cálculo? Escríbenos aquí.
+          </p>
+          <ul class="privacy-points">
+            <li>
+              <strong>Confidencialidad real</strong>
+              <span>Tu mensaje NO se publica ni es visible para otros visitantes. Solo el equipo creador puede leerlo en el buzón privado.</span>
+            </li>
+            <li>
+              <strong>Sin registro ni datos sensibles</strong>
+              <span>No pedimos contraseñas, pagos ni claves. Tu nombre y contacto son completamente opcionales.</span>
+            </li>
+          </ul>
+        </div>
+
+        <form id="suggestion-form" class="suggestion-card" novalidate>
+          <div class="suggestion-head">
+            <strong>Buzón privado para el equipo</strong>
+            <span class="lock-pill">SOLO LECTURA INTERNA</span>
+          </div>
+
+          <!-- Campo trampa anti-bots (oculto visualmente) -->
+          <div class="hp-field" aria-hidden="true">
+            <label for="sug-website">Sitio web</label>
+            <input id="sug-website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="field-row">
+            <label>
+              <span>Tu nombre o alias <small>(opcional)</small></span>
+              <input id="sug-name" name="name" type="text" maxlength="80" placeholder="Ej. Ing. Carlos Méndez">
+            </label>
+            <label>
+              <span>Perfil <small>(opcional)</small></span>
+              <select id="sug-role" name="role">
+                <option value="Ingeniero estructural">Ingeniero estructural</option>
+                <option value="Ingeniero civil / obra">Ingeniero civil / obra</option>
+                <option value="Estudiante de ingeniería">Estudiante de ingeniería</option>
+                <option value="Constructora / estudio">Constructora / estudio</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="field-row">
+            <label>
+              <span>Tema de la sugerencia</span>
+              <select id="sug-category" name="category">
+                <option value="Mejora del programa">Mejora del programa</option>
+                <option value="Nueva función">Nueva función</option>
+                <option value="Normativa y planos">Normativa y planos</option>
+                <option value="Soporte o capacitación">Soporte o capacitación</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </label>
+            <label>
+              <span>WhatsApp o correo <small>(solo si deseas respuesta)</small></span>
+              <input id="sug-contact" name="contact" type="text" maxlength="100" placeholder="Opcional">
+            </label>
+          </div>
+
+          <label class="field-full">
+            <span>Tu sugerencia o comentario <small id="sug-counter">0 / 1500</small></span>
+            <textarea id="sug-message" name="message" rows="4" minlength="10" maxlength="1500" required placeholder="Cuéntanos qué función, detalle de plano, verificación sísmica o mejora te gustaría ver en EDIFICAD..."></textarea>
+          </label>
+
+          <div class="suggestion-actions">
+            <button id="sug-submit" class="btn btn-gold" type="submit">Enviar sugerencia privada <span>→</span></button>
+            <span class="privacy-foot">Cifrado en tránsito y almacenamiento privado</span>
+          </div>
+
+          <div id="sug-status" class="sug-status" role="status" aria-live="polite" hidden></div>
+          <div id="sug-fallback" class="sug-fallback" hidden>
+            <p>El servidor privado del buzón no respondió en este entorno estático. Puedes enviarla directamente en privado por WhatsApp:</p>
+            <a id="sug-wa-fallback" class="btn btn-whatsapp btn-sm" href="#" target="_blank" rel="noopener noreferrer">Enviar sugerencia por WhatsApp ↗</a>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         PREGUNTAS FRECUENTES
+         ================================================================== -->
+    <section class="faq-section" aria-labelledby="faq-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">06 — PREGUNTAS FRECUENTES</p>
+          <h2 id="faq-title">Respuestas claras antes de tu demostración.</h2>
+        </div>
+
+        <div class="faq-list">
+          <details open>
+            <summary>¿Qué entrega EDIFICAD al finalizar el diseño de un edificio?</summary>
+            <p>Permite modelar la estructura, verificar parámetros clave (como flechas en losas planas y punzonamiento), exportar el modelo a ETABS y generar tanto la memoria de cálculo editable como los planos estructurales en formato DXF para AutoCAD.</p>
+          </details>
+          <details>
+            <summary>¿Cómo solicito una demostración en vivo o cotización de licencia?</summary>
+            <p>Puedes escribir directamente por WhatsApp o llamar a la <strong>Lic. Noelia Coca</strong> (73447992) o a la <strong>Lic. Alicia Morales</strong> (+591 75770321). Ellas coordinan la demostración y confirman requisitos técnicos y condiciones.</p>
+          </details>
+          <details>
+            <summary>¿Qué normativas contempla la memoria de cálculo?</summary>
+            <p>En las demostraciones del programa se observan referencias de diseño estructural con <strong>NB 1225001</strong>, <strong>ACI 318-19</strong>, <strong>ASCE 7-16</strong> y la norma boliviana de diseño sísmico <strong>NBDS-23</strong>.</p>
+          </details>
+          <details>
+            <summary>¿Alguien más puede leer las sugerencias que envío en el formulario?</summary>
+            <p>No. El buzón de sugerencias no es un muro público de comentarios: cada mensaje se envía de forma privada al servidor y únicamente las personas autorizadas con clave de administración pueden consultarlo.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <strong>EDIFI<span>CAD</span></strong>
+        <p>Análisis y diseño de edificios sismorresistentes. Memoria de cálculo y planos estructurales. Hecho en Bolivia.</p>
+      </div>
+      <div class="footer-contacts">
+        <span>Asesoramiento comercial:</span>
+        <a href="https://wa.me/59173447992" target="_blank" rel="noopener noreferrer">Lic. Noelia Coca · 73447992</a>
+        <a href="https://wa.me/59175770321" target="_blank" rel="noopener noreferrer">Lic. Alicia Morales · +591 75770321</a>
+      </div>
+      <div class="footer-legal">
+        <small>El criterio técnico, la verificación final y la responsabilidad profesional de cada proyecto corresponden al ingeniero responsable.</small>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal ligero para ampliar el afiche / QR -->
+  <dialog id="flyer-dialog" class="flyer-dialog" aria-label="Afiche oficial EDIFICAD con código QR">
+    <div class="dialog-head">
+      <strong>EDIFICAD — Afiche oficial y QR de WhatsApp</strong>
+      <button type="button" id="close-flyer-btn" class="dialog-close" aria-label="Cerrar ventana">×</button>
+    </div>
+    <img src="media/4.jpeg" alt="Afiche oficial EDIFICAD con código QR">
+  </dialog>
+
+  <!-- Barra rápida móvil -->
+  <nav class="mobile-dock" aria-label="Accesos rápidos móviles">
+    <a href="#flujo">Flujo</a>
+    <a href="#videos">Videos</a>
+    <a href="#sugerencias">Sugerencias</a>
+    <a class="dock-wa" href="#asesoras">Asesoras</a>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>

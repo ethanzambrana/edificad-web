@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>EDIFICAD · Buzón privado de sugerencias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <strong>EDIFI<span>CAD</span></strong>
+        <small>BUZÓN PRIVADO DE SUGERENCIAS</small>
+      </a>
+      <a class="back-link" href="/">← Volver a la web pública</a>
+    </header>
+
+    <section id="login-view" class="card login-card">
+      <p class="eyebrow">ACCESO RESTRINGIDO</p>
+      <h1>Lectura exclusiva del equipo creador.</h1>
+      <p class="lead">Ingresa tu clave privada para consultar las sugerencias enviadas por los usuarios de EDIFICAD.</p>
+      <form id="login-form">
+        <label>
+          <span>Clave privada de acceso</span>
+          <input id="admin-key-input" type="password" autocomplete="current-password" required autofocus placeholder="••••••••••••">
+        </label>
+        <button id="login-btn" class="btn-gold" type="submit">Desbloquear buzón →</button>
+        <p id="login-error" class="error-msg" role="alert" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section id="inbox-view" hidden>
+      <div class="inbox-header card">
+        <div>
+          <p class="eyebrow">BUZÓN INTERNO CIFRADO</p>
+          <h1>Sugerencias recibidas</h1>
+        </div>
+        <div class="header-actions">
+          <button id="refresh-btn" class="btn-ghost" type="button">Actualizar</button>
+          <button id="logout-btn" class="btn-ghost" type="button">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <div class="metrics-row">
+        <div class="metric-card">
+          <span>TOTAL</span>
+          <strong id="count-total">0</strong>
+        </div>
+        <div class="metric-card accent-new">
+          <span>NUEVAS</span>
+          <strong id="count-new">0</strong>
+        </div>
+        <div class="metric-card">
+          <span>LEÍDAS</span>
+          <strong id="count-read">0</strong>
+        </div>
+        <div class="metric-card">
+          <span>ARCHIVADAS</span>
+          <strong id="count-archived">0</strong>
+        </div>
+      </div>
+
+      <div class="filter-bar" role="tablist" aria-label="Filtrar sugerencias por estado">
+        <button class="filter-btn is-active" type="button" data-filter="all">Todas</button>
+        <button class="filter-btn" type="button" data-filter="new">Nuevas</button>
+        <button class="filter-btn" type="button" data-filter="read">Leídas</button>
+        <button class="filter-btn" type="button" data-filter="archived">Archivadas</button>
+      </div>
+
+      <p id="inbox-error" class="error-msg" role="alert" aria-live="polite"></p>
+      <div id="suggestions-list" class="suggestions-list"></div>
+    </section>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>
