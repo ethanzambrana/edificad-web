@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'edificad-test-'));
-delete process.env.BLOB_READ_WRITE_TOKEN;
+process.env.BLOB_READ_WRITE_TOKEN = '';
 process.env.EDIFICAD_DATA_DIR = tempDir;
 process.env.ADMIN_ACCESS_KEYS = JSON.stringify(['clave-secreta-edificad-2026']);
 process.env.SUGGESTIONS_SECRET = 'secreto-aes-gcm-test-edificad';
