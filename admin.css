@@ -46,15 +46,23 @@ body {
   text-decoration: none;
   color: var(--ink);
   display: grid;
+  gap: 6px;
 }
 
-.brand strong {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 1.3rem;
+.brand-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
-.brand strong span {
-  color: var(--gold);
+.brand-logo {
+  height: 30px;
+  width: auto;
+  object-fit: contain;
 }
 
 .brand small {
