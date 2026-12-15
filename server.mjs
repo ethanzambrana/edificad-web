@@ -5,6 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import authHandler from './api/auth.js';
 import suggestionsHandler from './api/suggestions.js';
+import uploadHandler from './api/upload.js';
+import videosHandler from './api/videos.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 4173);
@@ -51,8 +53,25 @@ const SECURITY_HEADERS = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   'Content-Security-Policy':
-    "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+    "default-src 'self'; script-src 'self' https://esm.sh; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self' blob: https://*.public.blob.vercel-storage.com; connect-src 'self' https://esm.sh https://*.blob.vercel-storage.com https://vercel.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://www.tiktok.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
 };
+
+const readRawBody = (req, maxBytes = 120 * 1024 * 1024) =>
+  new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    req.on('data', (chunk) => {
+      total += chunk.length;
+      if (total > maxBytes) {
+        reject(new Error('PAYLOAD_TOO_LARGE'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
 
 const readJsonBody = (req) =>
   new Promise((resolve, reject) => {
@@ -170,9 +189,24 @@ export const createServer = () =>
         res.setHeader(key, value);
       }
 
-      if (url.pathname === '/api/auth' || url.pathname === '/api/suggestions') {
+      if (
+        url.pathname === '/api/auth' ||
+        url.pathname === '/api/suggestions' ||
+        url.pathname === '/api/videos' ||
+        url.pathname === '/api/upload'
+      ) {
         const wrappedRes = enhanceResponse(res);
         req.query = Object.fromEntries(url.searchParams.entries());
+        if (url.pathname === '/api/upload' && req.method === 'POST') {
+          try {
+            req.rawBody = await readRawBody(req);
+          } catch {
+            wrappedRes.status(413).json({ error: 'El video excede el tamaño máximo permitido (120 MB).' });
+            return;
+          }
+          await uploadHandler(req, wrappedRes);
+          return;
+        }
         if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method || '')) {
           try {
             req.body = await readJsonBody(req);
@@ -183,6 +217,10 @@ export const createServer = () =>
         }
         if (url.pathname === '/api/auth') {
           await authHandler(req, wrappedRes);
+          return;
+        }
+        if (url.pathname === '/api/videos') {
+          await videosHandler(req, wrappedRes);
           return;
         }
         await suggestionsHandler(req, wrappedRes);

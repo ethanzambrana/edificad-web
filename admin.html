@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" type="image/png" href="media/logo-edificad.png">
-  <title>EDIFICAD · Buzón privado de sugerencias</title>
+  <title>EDIFICAD · Panel del equipo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -18,65 +18,185 @@
         <span class="brand-logo-wrap">
           <img class="brand-logo" src="media/logo-edificad.png" alt="EDIFICAD">
         </span>
-        <small>BUZÓN PRIVADO DE SUGERENCIAS</small>
+        <small>PANEL PRIVADO DEL EQUIPO</small>
       </a>
-      <a class="back-link" href="/">← Volver a la web pública</a>
+      <a class="back-link" href="/">← Ver página pública</a>
     </header>
 
     <section id="login-view" class="card login-card">
-      <p class="eyebrow">ACCESO RESTRINGIDO</p>
-      <h1>Lectura exclusiva del equipo creador.</h1>
-      <p class="lead">Ingresa tu clave privada para consultar las sugerencias enviadas por los usuarios de EDIFICAD.</p>
+      <p class="eyebrow">ACCESO PARA EL EQUIPO (2–3 PERSONAS)</p>
+      <h1>Entra con tu clave personal.</h1>
+      <p class="lead">Desde aquí cualquier persona autorizada puede subir videos nuevos, elegir dónde van y leer las sugerencias privadas.</p>
       <form id="login-form">
         <label>
-          <span>Clave privada de acceso</span>
+          <span>Tu contraseña de acceso</span>
           <input id="admin-key-input" type="password" autocomplete="current-password" required autofocus placeholder="••••••••••••">
         </label>
-        <button id="login-btn" class="btn-gold" type="submit">Desbloquear buzón →</button>
+        <button id="login-btn" class="btn-gold" type="submit">Entrar al panel →</button>
         <p id="login-error" class="error-msg" role="alert" aria-live="polite"></p>
       </form>
     </section>
 
-    <section id="inbox-view" hidden>
+    <section id="dashboard-view" hidden>
       <div class="inbox-header card">
         <div>
-          <p class="eyebrow">BUZÓN INTERNO CIFRADO</p>
-          <h1>Sugerencias recibidas</h1>
+          <p class="eyebrow" id="session-user-label">SESIÓN ACTIVA</p>
+          <h1>¿Qué quieres hacer hoy?</h1>
         </div>
         <div class="header-actions">
           <button id="refresh-btn" class="btn-ghost" type="button">Actualizar</button>
-          <button id="logout-btn" class="btn-ghost" type="button">Cerrar sesión</button>
+          <button id="logout-btn" class="btn-ghost" type="button">Salir</button>
         </div>
       </div>
 
-      <div class="metrics-row">
-        <div class="metric-card">
-          <span>TOTAL</span>
-          <strong id="count-total">0</strong>
-        </div>
-        <div class="metric-card accent-new">
-          <span>NUEVAS</span>
-          <strong id="count-new">0</strong>
-        </div>
-        <div class="metric-card">
-          <span>LEÍDAS</span>
-          <strong id="count-read">0</strong>
-        </div>
-        <div class="metric-card">
-          <span>ARCHIVADAS</span>
-          <strong id="count-archived">0</strong>
-        </div>
+      <nav class="main-tabs" aria-label="Secciones del panel">
+        <button class="main-tab is-active" type="button" data-main-tab="videos">
+          🎬 Videos de la web
+        </button>
+        <button class="main-tab" type="button" data-main-tab="suggestions">
+          ✉️ Buzón de sugerencias <span id="tab-new-badge" class="tab-badge" hidden>0</span>
+        </button>
+      </nav>
+
+      <!-- ================================================================
+           PESTAÑA 1: SUBIR Y ORDENAR VIDEOS (SÚPER SIMPLIFICADO)
+           ================================================================ -->
+      <div id="panel-videos" class="panel-stack">
+        <section class="card upload-card">
+          <div class="section-title-row">
+            <div>
+              <p class="eyebrow">PASO A PASO FÁCIL</p>
+              <h2>Subir un video nuevo</h2>
+            </div>
+          </div>
+
+          <form id="video-upload-form" class="simple-form">
+            <!-- 1. Elegir video o enlace -->
+            <div class="step-block">
+              <span class="step-label">1. Elige el video desde tu celular o PC</span>
+              <div class="source-grid">
+                <label class="file-drop">
+                  <input id="vid-file" type="file" accept="video/mp4,video/webm,video/quicktime">
+                  <strong>📁 Tocar para elegir video (.mp4)</strong>
+                  <small id="vid-file-name">Aún no elegiste ningún archivo</small>
+                </label>
+                <label class="url-box">
+                  <span>O pega un enlace directo (.mp4) <small>(opcional)</small></span>
+                  <input id="vid-url" type="url" placeholder="https://...">
+                </label>
+              </div>
+            </div>
+
+            <!-- 2. Dónde se coloca (selección por tarjetas) -->
+            <div class="step-block">
+              <span class="step-label">2. ¿Dónde quieres colocarlo?</span>
+              <div class="choice-pills" id="placement-choices" role="radiogroup" aria-label="Ubicación del video">
+                <button type="button" class="choice-pill is-selected" data-placement="top">
+                  <strong>⭐ Primero en la lista</strong>
+                  <small>Aparece como #01 en demostraciones</small>
+                </button>
+                <button type="button" class="choice-pill" data-placement="hero">
+                  <strong>🎬 Portada principal</strong>
+                  <small>Reemplaza el video inicial de arriba</small>
+                </button>
+                <button type="button" class="choice-pill" data-placement="end">
+                  <strong>📋 Al final de la lista</strong>
+                  <small>Se suma después de los actuales</small>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Tipo de video y formato (selección rápida) -->
+            <div class="step-block">
+              <span class="step-label">3. ¿De qué trata el video? (elige uno)</span>
+              <div class="chip-select" id="category-choices" role="radiogroup" aria-label="Tema del video">
+                <button type="button" class="chip-btn is-selected" data-cat="DEMO DEL SOFTWARE">Modelado y planos</button>
+                <button type="button" class="chip-btn" data-cat="ETABS Y CÁLCULO">ETABS y cálculo</button>
+                <button type="button" class="chip-btn" data-cat="CONTROL EN OBRA">Control de fisuras / obra</button>
+                <button type="button" class="chip-btn" data-cat="PRESENTACIÓN">Presentación del equipo</button>
+              </div>
+            </div>
+
+            <div class="two-cols">
+              <div class="step-block">
+                <span class="step-label">4. ¿Cómo se grabó?</span>
+                <div class="chip-select" id="aspect-choices" role="radiogroup" aria-label="Formato del video">
+                  <button type="button" class="chip-btn is-selected" data-aspect="landscape">🖥 Horizontal (PC)</button>
+                  <button type="button" class="chip-btn" data-aspect="portrait">📱 Vertical (Celular)</button>
+                </div>
+              </div>
+
+              <label class="step-block">
+                <span class="step-label">5. Título corto <small>(si lo dejas vacío se llena solo)</small></span>
+                <input id="vid-title" type="text" maxlength="140" placeholder="Ej. Diseño completo edificio 5 pisos">
+              </label>
+            </div>
+
+            <label class="step-block">
+              <span class="step-label">6. Descripción breve <small>(opcional)</small></span>
+              <textarea id="vid-desc" rows="2" maxlength="420" placeholder="Ej. Muestra cómo exportar a ETABS y sacar planos en AutoCAD."></textarea>
+            </label>
+
+            <div id="upload-progress" class="progress-bar" hidden>
+              <span id="upload-progress-fill"></span>
+              <strong id="upload-progress-text">Subiendo video…</strong>
+            </div>
+
+            <div class="form-footer">
+              <button id="publish-video-btn" class="btn-gold" type="submit">Publicar video ahora →</button>
+              <span id="video-status" class="status-inline" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </section>
+
+        <!-- Lista actual para reordenar fácilmente -->
+        <section class="card">
+          <div class="section-title-row">
+            <div>
+              <p class="eyebrow">ORDEN EN LA PÁGINA</p>
+              <h2>Videos publicados actualmente</h2>
+              <p class="lead-sm">Usa los botones para subir, bajar o poner cualquier video en la portada o de #01. Se guarda al instante.</p>
+            </div>
+          </div>
+
+          <div id="hero-current-box" class="hero-current-box"></div>
+          <div id="videos-order-list" class="videos-order-list"></div>
+        </section>
       </div>
 
-      <div class="filter-bar" role="tablist" aria-label="Filtrar sugerencias por estado">
-        <button class="filter-btn is-active" type="button" data-filter="all">Todas</button>
-        <button class="filter-btn" type="button" data-filter="new">Nuevas</button>
-        <button class="filter-btn" type="button" data-filter="read">Leídas</button>
-        <button class="filter-btn" type="button" data-filter="archived">Archivadas</button>
-      </div>
+      <!-- ================================================================
+           PESTAÑA 2: BUZÓN PRIVADO DE SUGERENCIAS
+           ================================================================ -->
+      <div id="panel-suggestions" class="panel-stack" hidden>
+        <div class="metrics-row">
+          <div class="metric-card">
+            <span>TOTAL</span>
+            <strong id="count-total">0</strong>
+          </div>
+          <div class="metric-card accent-new">
+            <span>NUEVAS</span>
+            <strong id="count-new">0</strong>
+          </div>
+          <div class="metric-card">
+            <span>LEÍDAS</span>
+            <strong id="count-read">0</strong>
+          </div>
+          <div class="metric-card">
+            <span>ARCHIVADAS</span>
+            <strong id="count-archived">0</strong>
+          </div>
+        </div>
 
-      <p id="inbox-error" class="error-msg" role="alert" aria-live="polite"></p>
-      <div id="suggestions-list" class="suggestions-list"></div>
+        <div class="filter-bar" role="tablist" aria-label="Filtrar sugerencias por estado">
+          <button class="filter-btn is-active" type="button" data-filter="all">Todas</button>
+          <button class="filter-btn" type="button" data-filter="new">Nuevas</button>
+          <button class="filter-btn" type="button" data-filter="read">Leídas</button>
+          <button class="filter-btn" type="button" data-filter="archived">Archivadas</button>
+        </div>
+
+        <p id="inbox-error" class="error-msg" role="alert" aria-live="polite"></p>
+        <div id="suggestions-list" class="suggestions-list"></div>
+      </div>
     </section>
   </main>
 

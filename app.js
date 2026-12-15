@@ -308,8 +308,10 @@
     }
   };
 
-  if (playlistEl) {
-    RANKED_VIDEOS.forEach((item, index) => {
+  const renderPlaylist = (videosList) => {
+    if (!playlistEl) return;
+    playlistEl.replaceChildren();
+    videosList.forEach((item, index) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'playlist-btn';
@@ -323,7 +325,7 @@
       const copy = document.createElement('span');
       copy.className = 'playlist-copy';
       const cat = document.createElement('small');
-      cat.textContent = item.shortCategory;
+      cat.textContent = item.shortCategory || 'DEMOSTRACIÓN';
       const ttl = document.createElement('strong');
       ttl.textContent = item.title;
       copy.append(cat, ttl);
@@ -332,7 +334,44 @@
       btn.addEventListener('click', () => selectVideo(item, true));
       playlistEl.append(btn);
     });
-  }
+  };
+
+  renderPlaylist(RANKED_VIDEOS);
+
+  // Cargar orden/videos publicados desde el panel (/api/videos) si existen
+  (async () => {
+    try {
+      const response = await fetch('/api/videos', { cache: 'no-store' });
+      if (!response.ok) return;
+      const data = await response.json();
+
+      const heroEl = document.querySelector('#hero-video');
+      if (heroEl && data?.heroVideo?.src && heroEl.getAttribute('src') !== data.heroVideo.src) {
+        heroEl.src = data.heroVideo.src;
+        const heroTitle = document.querySelector('.stage-footer strong');
+        const heroSub = document.querySelector('.stage-footer span');
+        if (heroTitle && data.heroVideo.title) heroTitle.textContent = data.heroVideo.title;
+        if (heroSub && data.heroVideo.subtitle) heroSub.textContent = data.heroVideo.subtitle;
+      }
+
+      if (Array.isArray(data?.items) && data.items.length) {
+        const visibleItems = data.items.filter((item) => item.visible !== false);
+        if (visibleItems.length) {
+          const normalized = visibleItems.map((item, idx) => ({
+            ...item,
+            tag: item.tag || `${String(idx + 1).padStart(2, '0')} · ${item.shortCategory || 'DEMOSTRACIÓN'}`,
+            points: Array.isArray(item.points) && item.points.length
+              ? item.points
+              : [item.shortCategory || 'EDIFICAD', item.aspect === 'landscape' ? 'Pantalla 16:9' : 'Formato 9:16']
+          }));
+          renderPlaylist(normalized);
+          selectVideo(normalized[0], false);
+        }
+      }
+    } catch (_) {
+      /* En modo estático sin API se mantiene el catálogo base sin errores */
+    }
+  })();
 
   // Pausar otros reproductores cuando uno inicia
   const allVideos = document.querySelectorAll('video');

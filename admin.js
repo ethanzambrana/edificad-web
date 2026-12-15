@@ -2,22 +2,450 @@
   'use strict';
 
   const SESSION_KEY = 'edificad_admin_key';
+
+  // Catálogo base inicial por si aún no se guardó ninguna edición en el servidor
+  const DEFAULT_HERO = {
+    src: 'media/6.mp4',
+    title: 'Ing. Reynaldo Zambrana',
+    subtitle: 'Creador de EDIFICAD · Edificios de hasta 4 niveles en 30 min'
+  };
+
+  const DEFAULT_VIDEOS = [
+    {
+      id: '1212',
+      src: 'media/1212.mp4',
+      aspect: 'landscape',
+      shortCategory: 'TUTORIAL COMPLETO · 9 MIN',
+      title: 'Diseño completo desde cero: ejes DXF, ETABS, Memoria Word y Planos AutoCAD',
+      desc: 'Demostración guiada de extremo a extremo sobre un edificio convencional de 4 niveles.',
+      visible: true
+    },
+    {
+      id: '5',
+      src: 'media/5.mp4',
+      aspect: 'landscape',
+      shortCategory: 'DEMO DEL SOFTWARE · 16:9',
+      title: 'Recorrido completo: de ejes DXF a ETABS, Memoria y Planos AutoCAD',
+      desc: 'Demostración directa dentro de EDIFICAD con vista 3D multipiso y exportación DXF.',
+      visible: true
+    },
+    {
+      id: '1',
+      src: 'media/1.mp4',
+      aspect: 'portrait',
+      shortCategory: 'ETABS + PUNZONAMIENTO',
+      title: 'Exportación a ETABS, mapa de punzonamiento en losas y láminas completas',
+      desc: 'Evaluación gráfica de losas y paquete completo de memoria y planos.',
+      visible: true
+    },
+    {
+      id: '2',
+      src: 'media/2.mp4',
+      aspect: 'portrait',
+      shortCategory: 'FLECHA Y ÁBACOS',
+      title: 'Control de flecha total en losas planas y prevención de grietas en obra',
+      desc: 'Cómo verificar flecha total y ábacos para evitar fisuras en muros de ladrillo.',
+      visible: true
+    },
+    {
+      id: '7',
+      src: 'media/7.mp4',
+      aspect: 'portrait',
+      shortCategory: 'VISIÓN SISMORRESISTENTE',
+      title: 'Edificios sismorresistentes seguros: hecho en Bolivia para todo el mundo',
+      desc: 'Presentación institucional desde obra y gabinete.',
+      visible: true
+    },
+    {
+      id: '3',
+      src: 'media/3.mp4',
+      aspect: 'portrait',
+      shortCategory: 'PATRICK PUTNAM & REYNALDO ZAMBRANA',
+      title: 'Los creadores de EDIFICAD presentando el programa en la SIB Cochabamba',
+      desc: 'Presentación presencial de aplicación práctica.',
+      visible: true
+    },
+    {
+      id: '8',
+      src: 'media/8.mp4',
+      aspect: 'portrait',
+      shortCategory: 'VISIÓN EN PIZARRA',
+      title: 'Principios sismorresistentes y flujo de diseño desde la pizarra al software',
+      desc: 'Versión frente a pizarra de ingeniería.',
+      visible: true
+    }
+  ];
+
   const loginView = document.querySelector('#login-view');
-  const inboxView = document.querySelector('#inbox-view');
+  const dashboardView = document.querySelector('#dashboard-view');
   const loginForm = document.querySelector('#login-form');
   const keyInput = document.querySelector('#admin-key-input');
   const loginError = document.querySelector('#login-error');
+  const sessionUserLabel = document.querySelector('#session-user-label');
+
+  const mainTabs = document.querySelectorAll('[data-main-tab]');
+  const panelVideos = document.querySelector('#panel-videos');
+  const panelSuggestions = document.querySelector('#panel-suggestions');
+  const tabNewBadge = document.querySelector('#tab-new-badge');
+
+  // Elementos de videos
+  const uploadForm = document.querySelector('#video-upload-form');
+  const vidFileInput = document.querySelector('#vid-file');
+  const vidFileName = document.querySelector('#vid-file-name');
+  const vidUrlInput = document.querySelector('#vid-url');
+  const vidTitleInput = document.querySelector('#vid-title');
+  const vidDescInput = document.querySelector('#vid-desc');
+  const uploadProgress = document.querySelector('#upload-progress');
+  const uploadProgressFill = document.querySelector('#upload-progress-fill');
+  const uploadProgressText = document.querySelector('#upload-progress-text');
+  const videoStatus = document.querySelector('#video-status');
+  const publishVideoBtn = document.querySelector('#publish-video-btn');
+  const heroCurrentBox = document.querySelector('#hero-current-box');
+  const videosOrderList = document.querySelector('#videos-order-list');
+
+  // Elementos de sugerencias
   const inboxError = document.querySelector('#inbox-error');
   const listEl = document.querySelector('#suggestions-list');
   const filterBtns = document.querySelectorAll('.filter-btn');
 
   let currentFilter = 'all';
   let suggestions = [];
+  let videoState = {
+    heroVideo: { ...DEFAULT_HERO },
+    items: DEFAULT_VIDEOS.map((item) => ({ ...item }))
+  };
+
+  let selectedPlacement = 'top';
+  let selectedCategory = 'DEMO DEL SOFTWARE';
+  let selectedAspect = 'landscape';
 
   const getKey = () => sessionStorage.getItem(SESSION_KEY) || '';
   const setKey = (val) => sessionStorage.setItem(SESSION_KEY, val);
   const clearKey = () => sessionStorage.removeItem(SESSION_KEY);
 
+  const apiRequest = async (url, options = {}) => {
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-key': getKey(),
+        ...(options.headers || {})
+      }
+    });
+    if (response.status === 401) {
+      clearKey();
+      loginView.hidden = false;
+      dashboardView.hidden = true;
+      throw new Error('Sesión expirada o clave inválida.');
+    }
+    return response;
+  };
+
+  /* --------------------------------------------------------------------------
+     Pestañas principales
+     -------------------------------------------------------------------------- */
+  mainTabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.mainTab;
+      mainTabs.forEach((b) => b.classList.toggle('is-active', b === btn));
+      panelVideos.hidden = target !== 'videos';
+      panelSuggestions.hidden = target !== 'suggestions';
+    });
+  });
+
+  /* --------------------------------------------------------------------------
+     Selectores intuitivos del formulario de video
+     -------------------------------------------------------------------------- */
+  document.querySelectorAll('#placement-choices .choice-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#placement-choices .choice-pill').forEach((b) =>
+        b.classList.toggle('is-selected', b === btn)
+      );
+      selectedPlacement = btn.dataset.placement || 'top';
+    });
+  });
+
+  document.querySelectorAll('#category-choices .chip-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#category-choices .chip-btn').forEach((b) =>
+        b.classList.toggle('is-selected', b === btn)
+      );
+      selectedCategory = btn.dataset.cat || 'DEMO DEL SOFTWARE';
+    });
+  });
+
+  document.querySelectorAll('#aspect-choices .chip-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#aspect-choices .chip-btn').forEach((b) =>
+        b.classList.toggle('is-selected', b === btn)
+      );
+      selectedAspect = btn.dataset.aspect || 'landscape';
+    });
+  });
+
+  if (vidFileInput && vidFileName) {
+    vidFileInput.addEventListener('change', () => {
+      const file = vidFileInput.files?.[0];
+      if (!file) {
+        vidFileName.textContent = 'Aún no elegiste ningún archivo';
+        return;
+      }
+      const mb = (file.size / (1024 * 1024)).toFixed(1);
+      vidFileName.textContent = `${file.name} (${mb} MB)`;
+      if (!vidTitleInput.value.trim()) {
+        vidTitleInput.value = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      }
+    });
+  }
+
+  const setVideoStatus = (msg, isError = false) => {
+    videoStatus.textContent = msg;
+    videoStatus.className = `status-inline ${isError ? 'is-error' : ''}`;
+  };
+
+  const setProgress = (visible, pct = 15, text = 'Subiendo…') => {
+    uploadProgress.hidden = !visible;
+    uploadProgressFill.style.width = `${pct}%`;
+    uploadProgressText.textContent = text;
+  };
+
+  const uploadVideoFile = async (file) => {
+    setProgress(true, 25, 'Subiendo video al servidor…');
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+
+    // En Vercel Blob, intentamos primero client upload directo (soporta >4.5 MB)
+    try {
+      const { upload } = await import('https://esm.sh/@vercel/blob@2.8.0/client');
+      const blob = await upload(`edificad/${Date.now()}-${safeName}`, file, {
+        access: 'public',
+        handleUploadUrl: '/api/upload',
+        clientPayload: JSON.stringify({ adminKey: getKey() })
+      });
+      setProgress(true, 85, 'Video subido. Actualizando página…');
+      return blob.url;
+    } catch (blobErr) {
+      // Si estamos en servidor local (sin BLOB_READ_WRITE_TOKEN), usamos POST directo
+      const rawRes = await fetch(`/api/upload?filename=${encodeURIComponent(safeName)}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': file.type || 'video/mp4',
+          'x-admin-key': getKey()
+        },
+        body: file
+      });
+      const data = await rawRes.json().catch(() => ({}));
+      if (!rawRes.ok || !data.url) {
+        throw new Error(data.error || blobErr?.message || 'No se pudo subir el video.');
+      }
+      setProgress(true, 85, 'Video guardado. Actualizando página…');
+      return data.url;
+    }
+  };
+
+  const saveVideosConfig = async () => {
+    const response = await apiRequest('/api/videos', {
+      method: 'PUT',
+      body: JSON.stringify(videoState)
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || 'No se pudo guardar el orden.');
+    }
+    videoState = {
+      heroVideo: data.heroVideo || { ...DEFAULT_HERO },
+      items: Array.isArray(data.items) ? data.items : DEFAULT_VIDEOS
+    };
+    renderVideosManager();
+    setVideoStatus('Cambios guardados en la página.');
+  };
+
+  const loadVideosConfig = async () => {
+    try {
+      const response = await fetch('/api/videos', { cache: 'no-store' });
+      const data = await response.json();
+      if (data && Array.isArray(data.items) && data.items.length) {
+        videoState = {
+          heroVideo: data.heroVideo || { ...DEFAULT_HERO },
+          items: data.items
+        };
+      } else {
+        videoState = {
+          heroVideo: { ...DEFAULT_HERO },
+          items: DEFAULT_VIDEOS.map((item) => ({ ...item }))
+        };
+      }
+      renderVideosManager();
+    } catch {
+      renderVideosManager();
+    }
+  };
+
+  const renderVideosManager = () => {
+    heroCurrentBox.replaceChildren();
+    const heroInfo = document.createElement('div');
+    const heroKicker = document.createElement('small');
+    heroKicker.textContent = 'VIDEO ACTUAL EN PORTADA (ARRIBA)';
+    const heroStrong = document.createElement('strong');
+    heroStrong.textContent = `${videoState.heroVideo?.title || 'Video inicial'} — ${videoState.heroVideo?.src || 'media/6.mp4'}`;
+    heroInfo.append(heroKicker, heroStrong);
+    heroCurrentBox.append(heroInfo);
+
+    videosOrderList.replaceChildren();
+    videoState.items.forEach((item, index) => {
+      const row = document.createElement('article');
+      row.className = `video-order-item ${item.visible === false ? 'is-hidden' : ''}`;
+
+      const num = document.createElement('span');
+      num.className = 'order-num';
+      num.textContent = String(index + 1).padStart(2, '0');
+
+      const main = document.createElement('div');
+      main.className = 'video-order-main';
+
+      const info = document.createElement('div');
+      info.className = 'video-order-info';
+      const title = document.createElement('strong');
+      title.textContent = item.title;
+      const meta = document.createElement('small');
+      meta.textContent = `${item.shortCategory || 'VIDEO'} · ${item.aspect === 'landscape' ? 'Horizontal' : 'Vertical'}${item.visible === false ? ' · OCULTO' : ''}`;
+      info.append(title, meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'video-order-actions';
+
+      if (index > 0) {
+        const topBtn = document.createElement('button');
+        topBtn.type = 'button';
+        topBtn.className = 'btn-ghost';
+        topBtn.textContent = '⭐ Poner #01';
+        topBtn.addEventListener('click', () => moveVideo(index, 0));
+        actions.append(topBtn);
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'btn-ghost';
+        upBtn.textContent = '⬆';
+        upBtn.title = 'Subir';
+        upBtn.addEventListener('click', () => moveVideo(index, index - 1));
+        actions.append(upBtn);
+      }
+
+      if (index < videoState.items.length - 1) {
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'btn-ghost';
+        downBtn.textContent = '⬇';
+        downBtn.title = 'Bajar';
+        downBtn.addEventListener('click', () => moveVideo(index, index + 1));
+        actions.append(downBtn);
+      }
+
+      const heroBtn = document.createElement('button');
+      heroBtn.type = 'button';
+      heroBtn.className = 'btn-ghost';
+      heroBtn.textContent = '🎬 Poner en portada';
+      heroBtn.addEventListener('click', async () => {
+        videoState.heroVideo = {
+          src: item.src,
+          title: item.title,
+          subtitle: item.shortCategory || 'Presentación de EDIFICAD'
+        };
+        await saveVideosConfig();
+      });
+      actions.append(heroBtn);
+
+      const visBtn = document.createElement('button');
+      visBtn.type = 'button';
+      visBtn.className = 'btn-ghost';
+      visBtn.textContent = item.visible === false ? 'Mostrar' : 'Ocultar';
+      visBtn.addEventListener('click', async () => {
+        item.visible = item.visible === false;
+        await saveVideosConfig();
+      });
+      actions.append(visBtn);
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-danger';
+      delBtn.textContent = 'Quitar';
+      delBtn.addEventListener('click', async () => {
+        if (!window.confirm(`¿Quitar "${item.title}" de la lista?`)) return;
+        videoState.items.splice(index, 1);
+        await saveVideosConfig();
+      });
+      actions.append(delBtn);
+
+      main.append(info, actions);
+      row.append(num, main);
+      videosOrderList.append(row);
+    });
+  };
+
+  const moveVideo = async (fromIndex, toIndex) => {
+    const [moved] = videoState.items.splice(fromIndex, 1);
+    videoState.items.splice(toIndex, 0, moved);
+    await saveVideosConfig();
+  };
+
+  uploadForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    setVideoStatus('');
+    const file = vidFileInput.files?.[0];
+    const urlInput = vidUrlInput.value.trim();
+
+    if (!file && !urlInput) {
+      setVideoStatus('Elige un archivo de video o pega un enlace.', true);
+      return;
+    }
+
+    publishVideoBtn.disabled = true;
+    try {
+      const src = file ? await uploadVideoFile(file) : urlInput;
+      const autoTitle =
+        vidTitleInput.value.trim() ||
+        (file ? file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() : '') ||
+        `${selectedCategory} · EDIFICAD`;
+
+      const newVideo = {
+        id: `vid-${Date.now()}`,
+        src,
+        aspect: selectedAspect,
+        shortCategory: selectedCategory,
+        format: selectedAspect === 'landscape' ? 'PANTALLA SOFTWARE · 16:9' : 'VIDEO VERTICAL · 9:16',
+        title: autoTitle,
+        desc: vidDescInput.value.trim() || 'Demostración práctica publicada desde el panel del equipo.',
+        points: [selectedCategory, selectedAspect === 'landscape' ? 'Pantalla 16:9' : 'Formato 9:16'],
+        visible: true
+      };
+
+      if (selectedPlacement === 'hero') {
+        videoState.heroVideo = {
+          src,
+          title: autoTitle,
+          subtitle: selectedCategory
+        };
+        videoState.items.unshift(newVideo);
+      } else if (selectedPlacement === 'top') {
+        videoState.items.unshift(newVideo);
+      } else {
+        videoState.items.push(newVideo);
+      }
+
+      await saveVideosConfig();
+      uploadForm.reset();
+      vidFileName.textContent = 'Aún no elegiste ningún archivo';
+      setProgress(false);
+    } catch (error) {
+      setProgress(false);
+      setVideoStatus(error.message || 'Error al publicar el video.', true);
+    } finally {
+      publishVideoBtn.disabled = false;
+    }
+  });
+
+  /* --------------------------------------------------------------------------
+     Buzón de sugerencias
+     -------------------------------------------------------------------------- */
   const formatDate = (iso) => {
     try {
       return new Intl.DateTimeFormat('es-BO', {
@@ -36,28 +464,13 @@
   };
 
   const updateCounts = (counts = {}) => {
+    const newCount = counts.new ?? 0;
     document.querySelector('#count-total').textContent = String(counts.total ?? suggestions.length);
-    document.querySelector('#count-new').textContent = String(counts.new ?? 0);
+    document.querySelector('#count-new').textContent = String(newCount);
     document.querySelector('#count-read').textContent = String(counts.read ?? 0);
     document.querySelector('#count-archived').textContent = String(counts.archived ?? 0);
-  };
-
-  const apiRequest = async (url, options = {}) => {
-    const response = await fetch(url, {
-      ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        'x-admin-key': getKey(),
-        ...(options.headers || {})
-      }
-    });
-    if (response.status === 401) {
-      clearKey();
-      loginView.hidden = false;
-      inboxView.hidden = true;
-      throw new Error('Sesión expirada o clave inválida.');
-    }
-    return response;
+    tabNewBadge.textContent = String(newCount);
+    tabNewBadge.hidden = newCount === 0;
   };
 
   const renderSuggestions = () => {
@@ -209,10 +622,13 @@
     }
   };
 
-  const openDashboard = async () => {
+  const openDashboard = async (userLabel) => {
+    if (userLabel) {
+      sessionUserLabel.textContent = `SESIÓN ACTIVA · ${userLabel.toUpperCase()}`;
+    }
     loginView.hidden = true;
-    inboxView.hidden = false;
-    await loadInbox();
+    dashboardView.hidden = false;
+    await Promise.all([loadVideosConfig(), loadInbox()]);
   };
 
   loginForm.addEventListener('submit', async (event) => {
@@ -226,23 +642,27 @@
         method: 'POST',
         headers: { 'x-admin-key': key }
       });
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
         throw new Error(data.error || 'Clave incorrecta.');
       }
       setKey(key);
       keyInput.value = '';
-      await openDashboard();
+      await openDashboard(data.user || 'Equipo');
     } catch (error) {
       loginError.textContent = error.message;
     }
   });
 
-  document.querySelector('#refresh-btn')?.addEventListener('click', loadInbox);
+  document.querySelector('#refresh-btn')?.addEventListener('click', () => {
+    loadVideosConfig();
+    loadInbox();
+  });
+
   document.querySelector('#logout-btn')?.addEventListener('click', () => {
     clearKey();
     suggestions = [];
-    inboxView.hidden = true;
+    dashboardView.hidden = true;
     loginView.hidden = false;
     keyInput.focus();
   });
@@ -257,7 +677,11 @@
 
   if (getKey()) {
     fetch('/api/auth', { method: 'POST', headers: { 'x-admin-key': getKey() } })
-      .then((res) => (res.ok ? openDashboard() : clearKey()))
+      .then(async (res) => {
+        if (!res.ok) return clearKey();
+        const data = await res.json().catch(() => ({}));
+        return openDashboard(data.user || 'Equipo');
+      })
       .catch(() => clearKey());
   }
 })();

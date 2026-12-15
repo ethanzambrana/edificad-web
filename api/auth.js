@@ -1,9 +1,9 @@
 import {
   checkRateLimit,
   getClientIp,
-  isValidAdminKey,
   parseAdminKeys,
-  setNoStoreHeaders
+  setNoStoreHeaders,
+  verifyAdminKey
 } from './_security.js';
 
 export default function handler(request, response) {
@@ -22,9 +22,10 @@ export default function handler(request, response) {
     return response.status(429).json({ error: 'Demasiados intentos. Espera unos minutos antes de reintentar.' });
   }
 
-  if (!isValidAdminKey(request)) {
+  const auth = verifyAdminKey(request);
+  if (!auth.ok) {
     return response.status(401).json({ error: 'Clave incorrecta o sin autorización.' });
   }
 
-  return response.status(204).end();
+  return response.status(200).json({ ok: true, user: auth.label });
 }

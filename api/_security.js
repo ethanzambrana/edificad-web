@@ -2,7 +2,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-const BLOB_PATH = 'edificad/suggestions-vault.json';
+const SUGGESTIONS_BLOB_PATH = 'edificad/suggestions-vault.json';
+const VIDEOS_BLOB_PATH = 'edificad/videos-config.json';
 const rateBuckets = new Map();
 
 export const setNoStoreHeaders = (response) => {
@@ -42,37 +43,54 @@ export const checkRateLimit = (bucketName, ip, maxRequests, windowMs) => {
   return true;
 };
 
-export const parseAdminKeys = () => {
+/**
+ * Soporta ADMIN_ACCESS_KEYS como arreglo ["clave1","clave2","clave3"]
+ * o como objeto {"Reynaldo":"clave1","Noelia":"clave2","Alicia":"clave3"}.
+ */
+export const parseAdminEntries = () => {
   const raw = process.env.ADMIN_ACCESS_KEYS;
   if (!raw) return [];
   try {
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter((item) => typeof item === 'string' && item.trim().length > 0);
+    if (Array.isArray(parsed)) {
+      return parsed
+        .filter((item) => typeof item === 'string' && item.trim().length > 0)
+        .map((key, index) => ({ label: `Equipo ${index + 1}`, key: key.trim() }));
+    }
+    if (parsed && typeof parsed === 'object') {
+      return Object.entries(parsed)
+        .filter(([, key]) => typeof key === 'string' && key.trim().length > 0)
+        .map(([label, key]) => ({ label: String(label).trim() || 'Equipo', key: key.trim() }));
+    }
+    return [];
   } catch {
     return [];
   }
 };
 
+export const parseAdminKeys = () => parseAdminEntries().map((entry) => entry.key);
+
 const sha256Buffer = (value) => crypto.createHash('sha256').update(String(value), 'utf8').digest();
 
-export const isValidAdminKey = (request) => {
-  const keys = parseAdminKeys();
+export const verifyAdminKey = (request) => {
+  const entries = parseAdminEntries();
   const provided = request.headers['x-admin-key'];
-  if (!keys.length || typeof provided !== 'string' || !provided.length) {
-    return false;
+  if (!entries.length || typeof provided !== 'string' || !provided.length) {
+    return { ok: false, label: '' };
   }
 
   const providedHash = sha256Buffer(provided);
-  let matched = false;
-  for (const key of keys) {
-    const candidateHash = sha256Buffer(key);
+  let matchedLabel = '';
+  for (const entry of entries) {
+    const candidateHash = sha256Buffer(entry.key);
     if (crypto.timingSafeEqual(providedHash, candidateHash)) {
-      matched = true;
+      matchedLabel = entry.label;
     }
   }
-  return matched;
+  return { ok: Boolean(matchedLabel), label: matchedLabel };
 };
+
+export const isValidAdminKey = (request) => verifyAdminKey(request).ok;
 
 const getEncryptionKey = () => {
   const secret = process.env.SUGGESTIONS_SECRET || parseAdminKeys()[0] || process.env.BLOB_READ_WRITE_TOKEN;
@@ -117,15 +135,15 @@ const decryptPayload = (envelope) => {
   return Array.isArray(parsed) ? parsed : [];
 };
 
-const getLocalFilePath = () => {
+const getLocalDataPath = (filename) => {
   const dir = process.env.EDIFICAD_DATA_DIR || path.join(process.cwd(), 'data');
-  return path.join(dir, 'suggestions.enc.json');
+  return path.join(dir, filename);
 };
 
 export const readSuggestions = async () => {
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     const { list } = await import('@vercel/blob');
-    const { blobs } = await list({ prefix: BLOB_PATH, limit: 1 });
+    const { blobs } = await list({ prefix: SUGGESTIONS_BLOB_PATH, limit: 1 });
     if (!blobs.length) return [];
     const response = await fetch(blobs[0].url, { cache: 'no-store' });
     if (!response.ok) return [];
@@ -134,7 +152,7 @@ export const readSuggestions = async () => {
   }
 
   try {
-    const raw = await fs.readFile(getLocalFilePath(), 'utf8');
+    const raw = await fs.readFile(getLocalDataPath('suggestions.enc.json'), 'utf8');
     const envelope = JSON.parse(raw);
     return decryptPayload(envelope);
   } catch (error) {
@@ -149,7 +167,7 @@ export const writeSuggestions = async (items) => {
 
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     const { put } = await import('@vercel/blob');
-    await put(BLOB_PATH, JSON.stringify(envelope), {
+    await put(SUGGESTIONS_BLOB_PATH, JSON.stringify(envelope), {
       access: 'public',
       addRandomSuffix: false,
       allowOverwrite: true,
@@ -159,8 +177,46 @@ export const writeSuggestions = async (items) => {
     return bounded;
   }
 
-  const filePath = getLocalFilePath();
+  const filePath = getLocalDataPath('suggestions.enc.json');
   await fs.mkdir(path.dirname(filePath), { recursive: true });
   await fs.writeFile(filePath, JSON.stringify(envelope, null, 2), 'utf8');
   return bounded;
+};
+
+export const readVideosConfig = async () => {
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const { list } = await import('@vercel/blob');
+    const { blobs } = await list({ prefix: VIDEOS_BLOB_PATH, limit: 1 });
+    if (!blobs.length) return null;
+    const response = await fetch(blobs[0].url, { cache: 'no-store' });
+    if (!response.ok) return null;
+    return await response.json();
+  }
+
+  try {
+    const raw = await fs.readFile(getLocalDataPath('videos.json'), 'utf8');
+    return JSON.parse(raw);
+  } catch (error) {
+    if (error?.code === 'ENOENT') return null;
+    throw error;
+  }
+};
+
+export const writeVideosConfig = async (config) => {
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const { put } = await import('@vercel/blob');
+    await put(VIDEOS_BLOB_PATH, JSON.stringify(config), {
+      access: 'public',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: 'application/json',
+      cacheControlMaxAge: 0
+    });
+    return config;
+  }
+
+  const filePath = getLocalDataPath('videos.json');
+  await fs.mkdir(path.dirname(filePath), { recursive: true });
+  await fs.writeFile(filePath, JSON.stringify(config, null, 2), 'utf8');
+  return config;
 };
