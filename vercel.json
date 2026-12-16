@@ -2,7 +2,19 @@
   "builds": [
     {
       "use": "@vercel/node",
-      "src": "api/**/*.js"
+      "src": "api/auth.js"
+    },
+    {
+      "use": "@vercel/node",
+      "src": "api/suggestions.js"
+    },
+    {
+      "use": "@vercel/node",
+      "src": "api/upload.js"
+    },
+    {
+      "use": "@vercel/node",
+      "src": "api/videos.js"
     },
     {
       "use": "@vercel/static",
