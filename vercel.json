@@ -38,7 +38,8 @@
       "headers": {
         "Cache-Control": "private, no-store, max-age=0"
       },
-      "continue": true
+      "continue": true,
+      "dest": "/api/$1.js"
     },
     {
       "handle": "filesystem"
