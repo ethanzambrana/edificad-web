@@ -23,14 +23,17 @@
     },
     {
       "src": "/api/(.*)",
-      "dest": "/api/$1",
       "headers": {
         "Cache-Control": "private, no-store, max-age=0"
-      }
+      },
+      "continue": true
     },
     {
-      "dest": "/$1",
-      "src": "/(.*)"
+      "handle": "filesystem"
+    },
+    {
+      "dest": "/index.html",
+      "src": "/"
     }
   ]
 }
