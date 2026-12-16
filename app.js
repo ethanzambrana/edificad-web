@@ -194,6 +194,17 @@
       ]
     },
     {
+      id: 'video2-nuevo',
+      src: 'media/video2-nuevo.mp4',
+      aspect: 'portrait',
+      tag: '03 · NUEVO VIDEO',
+      format: 'VIDEO VERTICAL · 9:16',
+      shortCategory: 'VIDEO EDIFICAD',
+      title: 'Video de EDIFICAD',
+      desc: 'Video adicional de EDIFICAD.',
+      points: ['Presentación EDIFICAD']
+    },
+    {
       id: '1',
       src: 'media/1.mp4',
       aspect: 'portrait',
