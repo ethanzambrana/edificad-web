@@ -679,3 +679,6 @@ button {
   font-size: 0.88rem;
   min-height: 1.2em;
 }
+
+.progress-bar {height:auto; min-height:44px;}
+#video-status:not(:empty) { flex: 1 0 100%; padding: 12px; box-sizing: border-box; border-left: 3px solid currentColor; background: #071525; line-height: 1.5; overflow-wrap: anywhere; }

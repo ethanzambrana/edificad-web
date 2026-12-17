@@ -21,6 +21,14 @@ const safeFilename = (rawName = 'video.mp4') => {
 export default async function handler(request, response) {
   setNoStoreHeaders(response);
 
+  if (request.method === 'GET') {
+    if (!verifyAdminKey(request).ok) return response.status(401).json({ error: 'No autorizado' });
+    if (process.env.VERCEL && !process.env.BLOB_READ_WRITE_TOKEN) {
+      return response.status(503).json({ error: 'El almacenamiento de videos no está conectado. Avisa al administrador.' });
+    }
+    return response.status(200).json({ mode: process.env.VERCEL ? 'blob' : 'local' });
+  }
+
   if (request.method !== 'POST') {
     return response.status(405).json({ error: 'Método no permitido' });
   }

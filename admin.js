@@ -209,43 +209,79 @@
     uploadProgressText.textContent = text;
   };
 
-  const uploadVideoFile = async (file) => {
-    setProgress(true, 25, 'Subiendo video al servidor…');
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+  const pendingFiles = new WeakMap();
+  const mb = bytes => (bytes / 1048576).toFixed(1);
+  const validateFile = file => {
+    if (!file.size) throw new Error('El archivo está vacío. Elige otro video.');
+    if (file.size > 120 * 1048576) throw new Error('El video pesa ' + mb(file.size) + ' MB. El máximo es 120 MB. Comprime el video o pega un enlace.');
+    const types = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' };
+    const type = types[file.name.split('.').pop().toLowerCase()];
+    if (!type || !Object.values(types).includes(type)) throw new Error('Elige un video MP4, MOV o WebM.');
+    return type;
+  };
 
-    // En Vercel Blob, intentamos primero client upload directo (soporta >4.5 MB)
-    try {
-      const { upload } = await import('https://esm.sh/@vercel/blob@2.8.0/client');
-      const blob = await upload(`edificad/${Date.now()}-${safeName}`, file, {
-        access: 'public',
-        handleUploadUrl: '/api/upload',
-        clientPayload: JSON.stringify({ adminKey: getKey() })
-      });
-      setProgress(true, 85, 'Video subido. Actualizando página…');
-      return blob.url;
-    } catch (blobErr) {
-      // Si estamos en servidor local (sin BLOB_READ_WRITE_TOKEN), usamos POST directo
-      const rawRes = await fetch(`/api/upload?filename=${encodeURIComponent(safeName)}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': file.type || 'video/mp4',
-          'x-admin-key': getKey()
-        },
-        body: file
-      });
-      const data = await rawRes.json().catch(() => ({}));
-      if (!rawRes.ok || !data.url) {
-        throw new Error(data.error || blobErr?.message || 'No se pudo subir el video.');
+  const uploadVideoFile = async file => {
+    const type = validateFile(file);
+    const name = file.name.replace(/[^a-zA-Z0-9._-]/g, '-').slice(-120);
+    const controller = new AbortController();
+    const { signal } = controller;
+    let timer, loaded = -1;
+    const resetTimer = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => controller.abort(), 90000);
+    };
+    const progress = event => {
+      if (signal.aborted || event.loaded <= loaded) return;
+      resetTimer();
+      loaded = event.loaded;
+      const pct = Math.min(100, Math.floor(100 * loaded / file.size));
+      setProgress(true, pct, pct === 100 ? 'Transferencia completa. Confirmando archivo…' :
+        pct + '% · ' + mb(loaded) + ' de ' + mb(file.size) + ' MB');
+    };
+    setProgress(true, 0, 'Preparando la subida…');
+    setVideoStatus('Mantén esta pestaña abierta y la pantalla encendida hasta ver la confirmación.');
+    resetTimer();
+    const transfer = async () => {
+      const res = await apiRequest('/api/upload', { signal, cache: 'no-store' });
+      const info = await res.json();
+      if (!res.ok) throw new Error(info.error);
+      if (info.mode === 'local') {
+        return new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open('POST', '/api/upload?filename=' + encodeURIComponent(name));
+          xhr.setRequestHeader('x-admin-key', getKey());
+          xhr.setRequestHeader('Content-Type', type);
+          xhr.responseType = 'json';
+          xhr.upload.onprogress = progress;
+          xhr.onerror = () => reject(new Error('Se perdió la conexión.'));
+          xhr.onload = () => xhr.status === 201 && xhr.response?.url ? resolve(xhr.response.url) :
+            reject(new Error(xhr.response?.error || 'El servidor rechazó el video.'));
+          signal.addEventListener('abort', () => xhr.abort(), { once: true });
+          xhr.send(file);
+        });
       }
-      setProgress(true, 85, 'Video guardado. Actualizando página…');
-      return data.url;
+      if (info.mode !== 'blob') throw new Error('Actualiza el panel antes de continuar.');
+      const { upload } = await import('./blob-client.js');
+      if (signal.aborted) return;
+      const blob = await upload('edificad/' + Date.now() + '-' + name, file, {
+        access: 'public', handleUploadUrl: '/api/upload', contentType: type,
+        headers: { 'x-admin-key': getKey() }, abortSignal: signal, onUploadProgress: progress
+      });
+      return blob.url;
+    };
+    try {
+      return await Promise.race([transfer(), new Promise((_, reject) =>
+        signal.addEventListener('abort', () => reject(new Error('90 segundos sin avance. Revisa la conexión.')), { once: true }))]);
+    } finally {
+      clearTimeout(timer);
+      controller.abort();
     }
   };
 
-  const saveVideosConfig = async () => {
+  const saveVideosConfig = async (draft = videoState) => {
     const response = await apiRequest('/api/videos', {
       method: 'PUT',
-      body: JSON.stringify(videoState)
+      signal: AbortSignal.timeout(30000), body: JSON.stringify(draft)
     });
     const data = await response.json();
     if (!response.ok) {
@@ -398,9 +434,26 @@
       return;
     }
 
-    publishVideoBtn.disabled = true;
+    if (publishVideoBtn.disabled) return;
+    const controls = [...uploadForm.elements, ...videosOrderList.querySelectorAll('button')].filter(el => !el.disabled);
+    controls.forEach(el => el.disabled = true);
+    const original = 'Publicar video ahora →';
+    publishVideoBtn.textContent = 'Procesando…';
     try {
-      const src = file ? await uploadVideoFile(file) : urlInput;
+      if (file && !pendingFiles.has(file)) {
+        const url = await uploadVideoFile(file);
+        if (!url) throw new Error('No se recibió confirmación del servidor.');
+        pendingFiles.set(file, url);
+      }
+      const src = file ? pendingFiles.get(file) : urlInput;
+      setProgress(true, 100, 'Guardando en la página…');
+      const latest = await apiRequest('/api/videos', { cache: 'no-store', signal: AbortSignal.timeout(20000) });
+      if (!latest.ok) throw new Error('No se pudo consultar el catálogo.');
+      const current = await latest.json();
+      const draft = { heroVideo: current.heroVideo || videoState.heroVideo,
+        items: [...(current.items ?? videoState.items)].filter(item => item.src !== src) };
+      if (draft.items.length >= 40) throw new Error('El catálogo está lleno. Quita un video antes de publicar.');
+
       const autoTitle =
         vidTitleInput.value.trim() ||
         (file ? file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() : '') ||
@@ -419,27 +472,35 @@
       };
 
       if (selectedPlacement === 'hero') {
-        videoState.heroVideo = {
+        draft.heroVideo = {
           src,
           title: autoTitle,
           subtitle: selectedCategory
         };
-        videoState.items.unshift(newVideo);
+        draft.items.unshift(newVideo);
       } else if (selectedPlacement === 'top') {
-        videoState.items.unshift(newVideo);
+        draft.items.unshift(newVideo);
       } else {
-        videoState.items.push(newVideo);
+        draft.items.push(newVideo);
       }
 
-      await saveVideosConfig();
+      await saveVideosConfig(draft);
+      if (file) pendingFiles.delete(file);
+      setVideoStatus('Publicado correctamente · ' + autoTitle);
+      publishVideoBtn.textContent = original;
       uploadForm.reset();
       vidFileName.textContent = 'Aún no elegiste ningún archivo';
       setProgress(false);
     } catch (error) {
       setProgress(false);
-      setVideoStatus(error.message || 'Error al publicar el video.', true);
+      const saved = file && pendingFiles.has(file);
+      const reason = error.name === 'TimeoutError' ? 'El servidor tardó demasiado en responder.' :
+        error.name === 'TypeError' ? 'Revisa tu conexión a internet.' : error.message;
+      setVideoStatus((saved ? 'Archivo recibido. No se confirmó la publicación. Reintenta aquí sin volver a subirlo. ' :
+        'Publicación sin confirmar. ') + reason, true);
+      publishVideoBtn.textContent = saved ? 'Reintentar publicación' : 'Volver a intentar';
     } finally {
-      publishVideoBtn.disabled = false;
+      controls.forEach(el => el.disabled = false);
     }
   });
 
