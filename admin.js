@@ -210,6 +210,66 @@
   };
 
   const pendingFiles = new WeakMap();
+  const pendingKey = 'edificad.video.recibido.v1';
+  const preview = document.createElement('video');
+  preview.controls = true;
+  preview.playsInline = true;
+  preview.preload = 'metadata';
+  preview.hidden = true;
+  preview.width = 260;
+  preview.height = 160;
+  uploadForm.querySelector('.source-grid').after(preview);
+  function clearPreview() {
+    if (preview.src) URL.revokeObjectURL(preview.src);
+    preview.removeAttribute('src');
+    preview.hidden = true;
+  }
+  vidFileInput.addEventListener('change', () => {
+    clearPreview();
+    setVideoStatus('');
+    publishVideoBtn.textContent = 'Publicar video ahora →';
+    const file = vidFileInput.files?.[0];
+    if (!file) return;
+    try {
+      validateFile(file);
+      if (vidUrlInput.value.trim()) throw new Error('Elige una sola fuente. Borra el enlace para subir el archivo.');
+      preview.src = URL.createObjectURL(file);
+      preview.hidden = false;
+    } catch (error) {
+      setVideoStatus(error.message, true);
+    }
+  });
+  let publishing = false;
+  window.addEventListener('beforeunload', event => {
+    if (!publishing) return;
+    event.preventDefault();
+    event.returnValue = true;
+  });
+  window.addEventListener('offline', () => setVideoStatus(publishing ?
+    'Sin conexión. Mantén la pestaña abierta mientras se confirma el envío.' :
+    'Sin conexión. Revisa internet antes de publicar.', true));
+  window.addEventListener('online', () => {
+    if (!publishing && videoStatus.textContent.startsWith('Sin conexión')) setVideoStatus('Conexión recuperada.');
+  });
+  function restoreReceived() {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(pendingKey));
+      if (!saved || vidUrlInput.value || vidFileInput.files.length) return;
+      if (videoState.items.some(v => v.src === saved.url)) {
+        sessionStorage.removeItem(pendingKey);
+        setVideoStatus('Este video ya figura en el catálogo.');
+        return;
+      }
+      vidUrlInput.value = saved.url;
+      vidTitleInput.value = saved.title;
+      vidDescInput.value = saved.desc;
+      for (const [name, value] of Object.entries({placement:saved.placement,cat:saved.category,aspect:saved.aspect})) {
+        Array.from(uploadForm.querySelectorAll('button[data-' + name + ']')).find(b => b.dataset[name] === value)?.click();
+      }
+      setVideoStatus('Archivo recuperado. Revisa el título y la ubicación antes de publicar. No necesitas volver a subirlo.');
+      publishVideoBtn.textContent = 'Continuar publicación';
+    } catch { /* El almacenamiento de la pestaña puede estar deshabilitado. */ }
+  }
   const mb = bytes => (bytes / 1048576).toFixed(1);
   const validateFile = file => {
     if (!file.size) throw new Error('El archivo está vacío. Elige otro video.');
@@ -434,7 +494,10 @@
       return;
     }
 
-    if (publishVideoBtn.disabled) return;
+    if (publishVideoBtn.disabled || publishing) return;
+    if (file && urlInput) return setVideoStatus('Selecciona solo un archivo o un enlace. Borra el otro antes de publicar.', true);
+    if (!navigator.onLine) return setVideoStatus('Sin conexión. Revisa internet antes de publicar.', true);
+    publishing = true;
     const controls = [...uploadForm.elements, ...videosOrderList.querySelectorAll('button')].filter(el => !el.disabled);
     controls.forEach(el => el.disabled = true);
     const original = 'Publicar video ahora →';
@@ -444,6 +507,10 @@
         const url = await uploadVideoFile(file);
         if (!url) throw new Error('No se recibió confirmación del servidor.');
         pendingFiles.set(file, url);
+        try {
+          sessionStorage.setItem(pendingKey, JSON.stringify({url, title:vidTitleInput.value.trim() || file.name,
+            desc:vidDescInput.value, placement:selectedPlacement, category:selectedCategory, aspect:selectedAspect}));
+        } catch { /* El reintento sigue disponible en memoria. */ }
       }
       const src = file ? pendingFiles.get(file) : urlInput;
       setProgress(true, 100, 'Guardando en la página…');
@@ -488,6 +555,8 @@
       if (file) pendingFiles.delete(file);
       setVideoStatus('Publicado correctamente · ' + autoTitle);
       publishVideoBtn.textContent = original;
+      try { sessionStorage.removeItem(pendingKey); } catch {}
+      clearPreview();
       uploadForm.reset();
       vidFileName.textContent = 'Aún no elegiste ningún archivo';
       setProgress(false);
@@ -500,6 +569,7 @@
         'Publicación sin confirmar. ') + reason, true);
       publishVideoBtn.textContent = saved ? 'Reintentar publicación' : 'Volver a intentar';
     } finally {
+      publishing = false;
       controls.forEach(el => el.disabled = false);
     }
   });
@@ -690,6 +760,7 @@
     loginView.hidden = true;
     dashboardView.hidden = false;
     await Promise.all([loadVideosConfig(), loadInbox()]);
+    restoreReceived();
   };
 
   loginForm.addEventListener('submit', async (event) => {
@@ -722,6 +793,9 @@
 
   document.querySelector('#logout-btn')?.addEventListener('click', () => {
     clearKey();
+    sessionStorage.removeItem(pendingKey);
+    clearPreview();
+    uploadForm.reset();
     suggestions = [];
     dashboardView.hidden = true;
     loginView.hidden = false;
