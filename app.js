@@ -164,6 +164,17 @@
      -------------------------------------------------------------------------- */
   const RANKED_VIDEOS = [
     {
+      id: 'refuerzo-piso-blando',
+      src: 'media/refuerzo-piso-blando.mp4',
+      aspect: 'portrait',
+      tag: '01 · RIGIDEZ Y REFUERZO',
+      format: 'VIDEO VERTICAL · 9:16',
+      shortCategory: 'RIGIDEZ Y REFUERZO',
+      title: 'Piso blando: refuerzo con muros de corte',
+      desc: 'El Ing. Reynaldo Zambrana muestra el refuerzo en obra y el recorrido del modelo en EdifiCAD y ETABS.',
+      points: ['Refuerzo con muros de corte', 'Modelo en EdifiCAD y ETABS']
+    },
+    {
       id: '1212',
       src: 'media/1212.mp4',
       aspect: 'landscape',

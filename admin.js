@@ -12,6 +12,15 @@
 
   const DEFAULT_VIDEOS = [
     {
+      id: 'refuerzo-piso-blando',
+      src: 'media/refuerzo-piso-blando.mp4',
+      aspect: 'portrait',
+      shortCategory: 'RIGIDEZ Y REFUERZO',
+      title: 'Piso blando: refuerzo con muros de corte',
+      desc: 'El Ing. Reynaldo Zambrana muestra el refuerzo en obra y el recorrido del modelo en EdifiCAD y ETABS.',
+      visible: true
+    },
+    {
       id: '1212',
       src: 'media/1212.mp4',
       aspect: 'landscape',
@@ -27,6 +36,15 @@
       shortCategory: 'DEMO DEL SOFTWARE · 16:9',
       title: 'Recorrido completo: de ejes DXF a ETABS, Memoria y Planos AutoCAD',
       desc: 'Demostración directa dentro de EDIFICAD con vista 3D multipiso y exportación DXF.',
+      visible: true
+    },
+    {
+      id: 'video2-nuevo',
+      src: 'media/video2-nuevo.mp4',
+      aspect: 'portrait',
+      shortCategory: 'VIDEO EDIFICAD',
+      title: 'Video de EDIFICAD',
+      desc: 'Video adicional de EDIFICAD.',
       visible: true
     },
     {
