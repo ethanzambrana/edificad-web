@@ -14,7 +14,7 @@ const cleanText = (value, maxLength) => {
 const safeMediaSrc = (value) => {
   const text = cleanText(value, 500);
   if (!text) return '';
-  if (text.startsWith('media/')) return text;
+  if (/^media\/(?:uploads\/)?[a-zA-Z0-9._-]+$/.test(text) || /^\/api\/media\?name=edificad%2Fvideos%2F[a-zA-Z0-9._%-]+$/.test(text)) return text;
   try {
     const parsed = new URL(text);
     return ['https:', 'http:'].includes(parsed.protocol) ? parsed.href : '';

@@ -164,6 +164,17 @@
      -------------------------------------------------------------------------- */
   const RANKED_VIDEOS = [
     {
+      id: 'control-flechas-losas',
+      src: 'media/control-flechas-losas.mp4',
+      aspect: 'portrait',
+      tag: 'CONTROL DE FLECHAS',
+      format: 'VIDEO VERTICAL · 9:16',
+      shortCategory: 'CONTROL DE FLECHAS',
+      title: 'Control de flechas en losas planas',
+      desc: 'Revisión de la flecha instantánea y diferida en losas reticulares con ábacos y visualización del modelo en EdifiCAD',
+      points: ['Flecha instantánea y diferida', 'Modelo en EdifiCAD']
+    },
+    {
       id: 'refuerzo-piso-blando',
       src: 'media/refuerzo-piso-blando.mp4',
       aspect: 'portrait',

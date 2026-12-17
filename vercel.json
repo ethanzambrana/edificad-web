@@ -1,6 +1,10 @@
 {
   "builds": [
     {
+      "src": "api/media.js",
+      "use": "@vercel/node"
+    },
+    {
       "use": "@vercel/node",
       "src": "api/auth.js"
     },

@@ -145,7 +145,10 @@ export const readSuggestions = async () => {
     const { list } = await import('@vercel/blob');
     const { blobs } = await list({ prefix: SUGGESTIONS_BLOB_PATH, limit: 1 });
     if (!blobs.length) return [];
-    const response = await fetch(blobs[0].url, { cache: 'no-store' });
+    const { get } = await import('@vercel/blob');
+    const result = await get(blobs[0].pathname, { access: 'private', useCache: false });
+    if (!result || result.statusCode !== 200) throw new Error('PRIVATE_BLOB_READ_FAILED');
+    const response = new Response(result.stream);
     if (!response.ok) return [];
     const envelope = await response.json();
     return decryptPayload(envelope);
@@ -168,7 +171,7 @@ export const writeSuggestions = async (items) => {
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     const { put } = await import('@vercel/blob');
     await put(SUGGESTIONS_BLOB_PATH, JSON.stringify(envelope), {
-      access: 'public',
+      access: 'private',
       addRandomSuffix: false,
       allowOverwrite: true,
       contentType: 'application/json',
@@ -188,7 +191,10 @@ export const readVideosConfig = async () => {
     const { list } = await import('@vercel/blob');
     const { blobs } = await list({ prefix: VIDEOS_BLOB_PATH, limit: 1 });
     if (!blobs.length) return null;
-    const response = await fetch(blobs[0].url, { cache: 'no-store' });
+    const { get } = await import('@vercel/blob');
+    const result = await get(blobs[0].pathname, { access: 'private', useCache: false });
+    if (!result || result.statusCode !== 200) throw new Error('PRIVATE_BLOB_READ_FAILED');
+    const response = new Response(result.stream);
     if (!response.ok) return null;
     return await response.json();
   }
@@ -206,7 +212,7 @@ export const writeVideosConfig = async (config) => {
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     const { put } = await import('@vercel/blob');
     await put(VIDEOS_BLOB_PATH, JSON.stringify(config), {
-      access: 'public',
+      access: 'private',
       addRandomSuffix: false,
       allowOverwrite: true,
       contentType: 'application/json',

@@ -42,7 +42,8 @@ export default async function handler(request, response) {
       const jsonResponse = await handleUpload({
         body,
         request,
-        onBeforeGenerateToken: async (_pathname, clientPayload) => {
+        onBeforeGenerateToken: async (pathname, clientPayload) => {
+          if (!/^edificad\/videos\/[a-zA-Z0-9._-]+\.(mp4|webm|mov)$/i.test(pathname)) throw new Error('Ruta de video inválida');
           let payloadObj = {};
           try {
             payloadObj = clientPayload ? JSON.parse(clientPayload) : {};

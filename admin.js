@@ -12,6 +12,15 @@
 
   const DEFAULT_VIDEOS = [
     {
+      id: 'control-flechas-losas',
+      src: 'media/control-flechas-losas.mp4',
+      aspect: 'portrait',
+      shortCategory: 'CONTROL DE FLECHAS',
+      title: 'Control de flechas en losas planas',
+      desc: 'Revisión de la flecha instantánea y diferida en losas reticulares con ábacos y visualización del modelo en EdifiCAD',
+      visible: true
+    },
+    {
       id: 'refuerzo-piso-blando',
       src: 'media/refuerzo-piso-blando.mp4',
       aspect: 'portrait',
@@ -341,11 +350,11 @@
       if (info.mode !== 'blob') throw new Error('Actualiza el panel antes de continuar.');
       const { upload } = await import('./blob-client.js');
       if (signal.aborted) return;
-      const blob = await upload('edificad/' + Date.now() + '-' + name, file, {
-        access: 'public', handleUploadUrl: '/api/upload', contentType: type,
+      const blob = await upload('edificad/videos/' + crypto.randomUUID() + '-' + Date.now() + '-' + name, file, {
+        access: 'private', handleUploadUrl: '/api/upload', contentType: type,
         headers: { 'x-admin-key': getKey() }, abortSignal: signal, onUploadProgress: progress
       });
-      return blob.url;
+      return '/api/media?name=' + encodeURIComponent(blob.pathname);
     };
     try {
       return await Promise.race([transfer(), new Promise((_, reject) =>
