@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#07111F">
   <link rel="icon" type="image/png" href="media/logo-edificad.png">
   <title>EDIFICAD — Análisis Sismorresistente, Memoria de Cálculo y Planos Estructurales</title>
@@ -12,8 +12,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="is-holiday-active">
   <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+  <canvas id="holiday-snow" class="holiday-snow" aria-hidden="true"></canvas>
+
+  <div id="holiday-topbar" class="holiday-topbar" role="region" aria-label="Saludo navideño y oferta de fin de año">
+    <div class="wrap holiday-topbar-inner">
+      <span class="holiday-pill" id="holiday-top-badge">🎄 PROMO NAVIDAD · HASTA EL 31 DE DICIEMBRE</span>
+      <p class="holiday-topbar-msg" id="holiday-top-msg">
+        ¡Feliz Navidad te desea EDIFICAD! Licencia oficial a solo <strong>$480 USD</strong> (Precio real $950 USD) válida únicamente hasta el 31 de diciembre.
+      </p>
+      <a class="holiday-topbar-cta" href="#promo-navidad">Aprovechar $480 USD 🎁 ↓</a>
+    </div>
+  </div>
 
   <header class="site-header">
     <nav class="nav-wrap" aria-label="Navegación principal">
@@ -21,9 +32,11 @@
         <span class="brand-logo-wrap">
           <img class="brand-logo" src="media/logo-edificad.png" alt="EDIFICAD — Análisis y diseño estructural">
         </span>
+        <span class="brand-holiday-tag" id="brand-holiday-tag">🎄 Felices Fiestas</span>
       </a>
 
       <div class="nav-links">
+        <a class="nav-link-promo" id="nav-promo-link" href="#promo-navidad">🎁 Oferta Fin de Año</a>
         <a href="#flujo">Flujo técnico</a>
         <a href="#videos">Demostraciones</a>
         <a href="#creadores">Creadores</a>
@@ -38,8 +51,10 @@
         </button>
       </div>
     </nav>
+    <div class="holiday-garland" aria-hidden="true"></div>
 
     <div id="mobile-menu" class="mobile-menu" hidden>
+      <a id="mobile-promo-link" class="mobile-promo-link" href="#promo-navidad">🎄 Oferta de Navidad y Fin de Año</a>
       <a href="#flujo">01 · Flujo técnico</a>
       <a href="#videos">02 · Demostraciones en video</a>
       <a href="#creadores">03 · Creadores y normativa</a>
@@ -130,6 +145,91 @@
           <span>MEMORIA DE CÁLCULO EN WORD</span>
           <span class="sep" aria-hidden="true">/</span>
           <span>PLANOS EN AUTO-CAD</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         ESPECIAL NAVIDAD Y OFERTA DE FIN DE AÑO (Editable desde /admin.html)
+         ================================================================== -->
+    <section id="promo-navidad" class="holiday-promo-section" aria-labelledby="promo-title">
+      <div class="wrap">
+        <div class="holiday-promo-card">
+          <div class="holiday-promo-copy">
+            <span class="holiday-promo-badge" id="promo-badge">🎁 OFERTA EXCLUSIVA DE NAVIDAD Y FIN DE AÑO</span>
+            <h2 id="promo-title">¡Feliz Navidad, colegas ingenieros! Llévate EDIFICAD a precio especial de cierre de año.</h2>
+
+            <div class="holiday-price-box" id="promo-price-box" aria-label="Precio promocional de Navidad">
+              <div class="price-pair">
+                <div class="price-old-col">
+                  <small>PRECIO REAL</small>
+                  <s class="price-old" id="promo-regular-price">$950 USD</s>
+                </div>
+                <span class="price-arrow" aria-hidden="true">→</span>
+                <div class="price-now-col">
+                  <small>PRECIO NAVIDAD</small>
+                  <strong class="price-now" id="promo-offer-price">$480 USD</strong>
+                </div>
+              </div>
+              <span class="price-save-pill" id="promo-savings-pill">🔥 AHORRAS $470 USD · SOLO POR NAVIDAD HASTA EL 31 DE DICIEMBRE</span>
+            </div>
+
+            <p class="holiday-promo-desc" id="promo-desc">
+              Solo por esta Navidad y hasta el 31 de diciembre, adquiere tu licencia de EDIFICAD a $480 USD en lugar de su precio real de $950 USD. Empieza el nuevo año diseñando edificios sismorresistentes, memorias y planos en minutos.
+            </p>
+            <ul class="holiday-benefits" id="promo-benefits">
+              <li>Precio exclusivo de Navidad: $480 USD (Precio real $950 USD — ahorras $470 USD)</li>
+              <li>Válido únicamente por cierre de año hasta el 31 de diciembre</li>
+              <li>Demostración personalizada en vivo aplicada a tus proyectos</li>
+              <li>Acompañamiento directo en instalación, activación y puesta en marcha</li>
+            </ul>
+          </div>
+
+          <aside class="holiday-countdown-card" aria-label="Vigencia y contacto directo de la promoción">
+            <div class="countdown-head">
+              <span class="countdown-kicker">⏳ CIERRE DE OFERTA DE FIN DE AÑO</span>
+              <small id="promo-deadline-label">Válida hasta el 31 de diciembre de 2026</small>
+            </div>
+
+            <div class="countdown-grid" id="promo-countdown" role="timer" aria-live="off">
+              <div class="countdown-box">
+                <strong id="cd-days">10</strong>
+                <span>DÍAS</span>
+              </div>
+              <div class="countdown-box">
+                <strong id="cd-hours">08</strong>
+                <span>HORAS</span>
+              </div>
+              <div class="countdown-box">
+                <strong id="cd-mins">24</strong>
+                <span>MIN</span>
+              </div>
+              <div class="countdown-box">
+                <strong id="cd-secs">00</strong>
+                <span>SEG</span>
+              </div>
+            </div>
+
+            <div class="holiday-cta-stack">
+              <a
+                id="promo-wa-noelia"
+                class="btn btn-holiday-wa"
+                href="https://wa.me/59173447992?text=Hola%20Lic.%20Noelia%20Coca%2C%20%C2%A1felices%20fiestas!%20Quisiera%20adquirir%20la%20promoci%C3%B3n%20navide%C3%B1a%20de%20EDIFICAD%20a%20%24480%20USD%20(precio%20real%20%24950%20USD)%20v%C3%A1lida%20hasta%20el%2031%20de%20diciembre."
+                target="_blank"
+                rel="noopener noreferrer">
+                🎄 Solicitar promo $480 con Noelia ↗
+              </a>
+              <a
+                id="promo-wa-alicia"
+                class="btn btn-holiday-wa btn-holiday-wa--alt"
+                href="https://wa.me/59175770321?text=Hola%20Lic.%20Alicia%20Morales%2C%20%C2%A1felices%20fiestas!%20Quisiera%20adquirir%20la%20promoci%C3%B3n%20navide%C3%B1a%20de%20EDIFICAD%20a%20%24480%20USD%20(precio%20real%20%24950%20USD)%20v%C3%A1lida%20hasta%20el%2031%20de%20diciembre."
+                target="_blank"
+                rel="noopener noreferrer">
+                🎁 Solicitar promo $480 con Alicia ↗
+              </a>
+            </div>
+            <p class="countdown-note">Promoción exclusiva de Navidad · Finaliza automáticamente el 31 de diciembre</p>
+          </aside>
         </div>
       </div>
     </section>
@@ -296,6 +396,7 @@
         <div class="inquiry-builder" aria-label="Personalizar mensaje de consulta">
           <label for="inquiry-topic">¿Qué deseas consultar?</label>
           <div class="topic-chips" id="topic-chips" role="group" aria-label="Motivo de consulta">
+            <button type="button" class="topic-chip topic-chip--holiday" id="holiday-topic-chip" data-topic="Adquirir la promoción navideña de EDIFICAD a $480 USD (precio real $950 USD) válida hasta el 31 de diciembre">🎄 Promo Navidad $480 USD</button>
             <button type="button" class="topic-chip is-active" data-topic="Solicitar una demostración en vivo de EDIFICAD">Demostración en vivo</button>
             <button type="button" class="topic-chip" data-topic="Consultar precios y planes de licencia de EDIFICAD">Precios y licencia</button>
             <button type="button" class="topic-chip" data-topic="Consultar compatibilidad, exportación a ETABS y planos AutoCAD">ETABS y planos DXF</button>

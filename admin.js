@@ -103,6 +103,31 @@
     }
   ];
 
+  const DEFAULT_HOLIDAY_PROMO = {
+    enabled: true,
+    snowEnabled: true,
+    autoExpire: true,
+    regularPrice: '$950 USD',
+    promoPrice: '$480 USD',
+    savingsLabel: '🔥 AHORRAS $470 USD · SOLO POR NAVIDAD HASTA EL 31 DE DICIEMBRE',
+    topBadge: '🎄 PROMO NAVIDAD · HASTA EL 31 DE DICIEMBRE',
+    topMessage:
+      '¡Feliz Navidad te desea EDIFICAD! Licencia oficial a solo $480 USD (Precio real $950 USD) válida únicamente hasta el 31 de diciembre.',
+    badge: '🎁 OFERTA EXCLUSIVA DE NAVIDAD Y FIN DE AÑO',
+    title: '¡Feliz Navidad, colegas ingenieros! Llévate EDIFICAD a precio especial de cierre de año.',
+    description:
+      'Solo por esta Navidad y hasta el 31 de diciembre, adquiere tu licencia de EDIFICAD a $480 USD en lugar de su precio real de $950 USD. Empieza el nuevo año diseñando edificios sismorresistentes, memorias y planos en minutos.',
+    benefits: [
+      'Precio exclusivo de Navidad: $480 USD (Precio real $950 USD — ahorras $470 USD)',
+      'Válido únicamente por cierre de año hasta el 31 de diciembre',
+      'Demostración personalizada en vivo aplicada a tus proyectos',
+      'Acompañamiento directo en instalación, activación y puesta en marcha'
+    ],
+    deadline: '2026-12-31',
+    whatsappMessage:
+      'adquirir la promoción navideña de EDIFICAD a $480 USD (precio real $950 USD) válida hasta el 31 de diciembre'
+  };
+
   const loginView = document.querySelector('#login-view');
   const dashboardView = document.querySelector('#dashboard-view');
   const loginForm = document.querySelector('#login-form');
@@ -112,8 +137,10 @@
 
   const mainTabs = document.querySelectorAll('[data-main-tab]');
   const panelVideos = document.querySelector('#panel-videos');
+  const panelHoliday = document.querySelector('#panel-holiday');
   const panelSuggestions = document.querySelector('#panel-suggestions');
   const tabNewBadge = document.querySelector('#tab-new-badge');
+  const tabHolidayState = document.querySelector('#tab-holiday-state');
 
   // Elementos de videos
   const uploadForm = document.querySelector('#video-upload-form');
@@ -139,7 +166,8 @@
   let suggestions = [];
   let videoState = {
     heroVideo: { ...DEFAULT_HERO },
-    items: DEFAULT_VIDEOS.map((item) => ({ ...item }))
+    items: DEFAULT_VIDEOS.map((item) => ({ ...item })),
+    holidayPromo: { ...DEFAULT_HOLIDAY_PROMO }
   };
 
   let selectedPlacement = 'top';
@@ -176,6 +204,7 @@
       const target = btn.dataset.mainTab;
       mainTabs.forEach((b) => b.classList.toggle('is-active', b === btn));
       panelVideos.hidden = target !== 'videos';
+      if (panelHoliday) panelHoliday.hidden = target !== 'holiday';
       panelSuggestions.hidden = target !== 'suggestions';
     });
   });
@@ -376,9 +405,11 @@
     }
     videoState = {
       heroVideo: data.heroVideo || { ...DEFAULT_HERO },
-      items: Array.isArray(data.items) ? data.items : DEFAULT_VIDEOS
+      items: Array.isArray(data.items) ? data.items : DEFAULT_VIDEOS,
+      holidayPromo: data.holidayPromo || videoState.holidayPromo || { ...DEFAULT_HOLIDAY_PROMO }
     };
     renderVideosManager();
+    renderHolidayForm();
     setVideoStatus('Cambios guardados en la página.');
   };
 
@@ -386,22 +417,167 @@
     try {
       const response = await fetch('/api/videos', { cache: 'no-store' });
       const data = await response.json();
+      const loadedPromo =
+        data?.holidayPromo && typeof data.holidayPromo === 'object'
+          ? { ...DEFAULT_HOLIDAY_PROMO, ...data.holidayPromo }
+          : { ...DEFAULT_HOLIDAY_PROMO };
+
       if (data && Array.isArray(data.items) && data.items.length) {
         videoState = {
           heroVideo: data.heroVideo || { ...DEFAULT_HERO },
-          items: data.items
+          items: data.items,
+          holidayPromo: loadedPromo
         };
       } else {
         videoState = {
           heroVideo: { ...DEFAULT_HERO },
-          items: DEFAULT_VIDEOS.map((item) => ({ ...item }))
+          items: DEFAULT_VIDEOS.map((item) => ({ ...item })),
+          holidayPromo: loadedPromo
         };
       }
       renderVideosManager();
+      renderHolidayForm();
     } catch {
       renderVideosManager();
+      renderHolidayForm();
     }
   };
+
+  /* --------------------------------------------------------------------------
+     Gestión de Navidad y Promos de Fin de Año
+     -------------------------------------------------------------------------- */
+  const holidayForm = document.querySelector('#holiday-form');
+  const holEnabled = document.querySelector('#hol-enabled');
+  const holSnow = document.querySelector('#hol-snow');
+  const holRegularPrice = document.querySelector('#hol-regular-price');
+  const holPromoPrice = document.querySelector('#hol-promo-price');
+  const holSavingsLabel = document.querySelector('#hol-savings-label');
+  const holTopBadge = document.querySelector('#hol-top-badge');
+  const holTopMsg = document.querySelector('#hol-top-msg');
+  const holDeadline = document.querySelector('#hol-deadline');
+  const holBadge = document.querySelector('#hol-badge');
+  const holWaMsg = document.querySelector('#hol-wa-msg');
+  const holTitle = document.querySelector('#hol-title');
+  const holDesc = document.querySelector('#hol-desc');
+  const holBenefits = document.querySelector('#hol-benefits');
+  const saveHolidayBtn = document.querySelector('#save-holiday-btn');
+  const holidayStatus = document.querySelector('#holiday-status');
+
+  const setHolidayStatus = (msg, isError = false) => {
+    if (!holidayStatus) return;
+    holidayStatus.textContent = msg;
+    holidayStatus.className = `status-inline ${isError ? 'is-error' : ''}`;
+  };
+
+  const syncHolidayBadge = (enabled) => {
+    if (!tabHolidayState) return;
+    tabHolidayState.textContent = enabled ? 'ACTIVO' : 'APAGADO';
+  };
+
+  const fillHolidayInputs = (promo) => {
+    if (!holidayForm) return;
+    const p = { ...DEFAULT_HOLIDAY_PROMO, ...(promo || {}) };
+    holEnabled.checked = p.enabled !== false;
+    holSnow.checked = p.snowEnabled !== false;
+    if (holRegularPrice) holRegularPrice.value = p.regularPrice ?? '$950 USD';
+    if (holPromoPrice) holPromoPrice.value = p.promoPrice ?? '$480 USD';
+    if (holSavingsLabel) holSavingsLabel.value = p.savingsLabel ?? '';
+    holTopBadge.value = p.topBadge || '';
+    holTopMsg.value = p.topMessage || '';
+    holDeadline.value = p.deadline || '2026-12-31';
+    holBadge.value = p.badge || '';
+    holWaMsg.value = p.whatsappMessage || '';
+    holTitle.value = p.title || '';
+    holDesc.value = p.description || '';
+    holBenefits.value = Array.isArray(p.benefits) ? p.benefits.join('\n') : '';
+    syncHolidayBadge(holEnabled.checked);
+  };
+
+  function renderHolidayForm() {
+    fillHolidayInputs(videoState.holidayPromo);
+  }
+
+  document.querySelector('#tpl-christmas-btn')?.addEventListener('click', () => {
+    fillHolidayInputs({
+      ...DEFAULT_HOLIDAY_PROMO,
+      enabled: true,
+      snowEnabled: true
+    });
+    setHolidayStatus('Plantilla de Feliz Navidad cargada. Pulsa "Guardar Navidad y Promo ahora" para publicarla.');
+  });
+
+  document.querySelector('#tpl-newyear-btn')?.addEventListener('click', () => {
+    fillHolidayInputs({
+      enabled: true,
+      snowEnabled: true,
+      autoExpire: true,
+      regularPrice: '$950 USD',
+      promoPrice: '$480 USD',
+      savingsLabel: '🔥 ÚLTIMOS DÍAS · AHORRAS $470 USD HASTA EL 31 DE DICIEMBRE',
+      topBadge: '🥂 ÚLTIMOS DÍAS · HASTA EL 31 DE DICIEMBRE',
+      topMessage:
+        '¡Feliz Año Nuevo 2027 te desea EDIFICAD! Últimos días para llevar tu licencia a $480 USD (Precio real $950 USD) hasta el 31 de diciembre.',
+      badge: '🎁 ÚLTIMOS DÍAS · OFERTA DE FIN DE AÑO',
+      title: 'Empieza el 2027 con EDIFICAD a solo $480 USD antes de que cierre el año.',
+      description:
+        'Aprovecha los últimos días hasta el 31 de diciembre para activar tu licencia oficial de EDIFICAD por $480 USD en vez de su precio real de $950 USD.',
+      benefits: DEFAULT_HOLIDAY_PROMO.benefits,
+      deadline: '2026-12-31',
+      whatsappMessage:
+        'adquirir la oferta de últimos días de Fin de Año de EDIFICAD a $480 USD (precio real $950 USD) antes del 31 de diciembre'
+    });
+    setHolidayStatus('Plantilla de Fin de Año cargada. Pulsa "Guardar Navidad y Promo ahora" para publicarla.');
+  });
+
+  holidayForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    setHolidayStatus('');
+    saveHolidayBtn.disabled = true;
+
+    const draftPromo = {
+      enabled: holEnabled.checked,
+      snowEnabled: holSnow.checked,
+      autoExpire: true,
+      regularPrice: holRegularPrice ? holRegularPrice.value.trim() : '$950 USD',
+      promoPrice: holPromoPrice ? holPromoPrice.value.trim() : '$480 USD',
+      savingsLabel: holSavingsLabel ? holSavingsLabel.value.trim() : '',
+      topBadge: holTopBadge.value.trim(),
+      topMessage: holTopMsg.value.trim(),
+      deadline: holDeadline.value || '2026-12-31',
+      badge: holBadge.value.trim(),
+      whatsappMessage: holWaMsg.value.trim(),
+      title: holTitle.value.trim(),
+      description: holDesc.value.trim(),
+      benefits: holBenefits.value
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .slice(0, 5)
+    };
+
+    try {
+      const response = await apiRequest('/api/videos', {
+        method: 'PUT',
+        signal: AbortSignal.timeout(30000),
+        body: JSON.stringify({ holidayPromo: draftPromo })
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'No se pudo guardar la configuración navideña.');
+      }
+      videoState.holidayPromo = data.holidayPromo || draftPromo;
+      renderHolidayForm();
+      setHolidayStatus(
+        videoState.holidayPromo.enabled
+          ? '¡Listo! El saludo navideño y la promoción ya están activos en la página.'
+          : 'Modo Navidad apagado. La página pública ya se muestra sin adornos ni promoción.'
+      );
+    } catch (error) {
+      setHolidayStatus(error.message || 'Error al guardar la promoción.', true);
+    } finally {
+      saveHolidayBtn.disabled = false;
+    }
+  });
 
   const renderVideosManager = () => {
     heroCurrentBox.replaceChildren();

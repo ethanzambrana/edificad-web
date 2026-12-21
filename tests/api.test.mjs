@@ -208,4 +208,105 @@ test('Gestión simplificada de videos y subida autenticada', async () => {
   const publicData = await publicGet.json();
   assert.equal(publicData.heroVideo.src, uploaded.url);
   assert.equal(publicData.items.length, 1);
+
+  // GET /api/upload devuelve el modo local para el panel
+  const modeRes = await fetch(`${baseUrl}/api/upload`, {
+    headers: { 'x-admin-key': 'clave-noelia-2026' }
+  });
+  assert.equal(modeRes.status, 200);
+  const modeData = await modeRes.json();
+  assert.equal(modeData.mode, 'local');
+
+  // Subida binaria local funciona sin Error 400 incluso si BLOB_READ_WRITE_TOKEN existe en .env.local
+  process.env.BLOB_READ_WRITE_TOKEN = 'vercel_blob_rw_simulated_local_token';
+  try {
+    const fallbackUpload = await fetch(`${baseUrl}/api/upload?filename=local-con-token.mp4`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'video/mp4',
+        'x-admin-key': 'clave-reynaldo-2026'
+      },
+      body: Buffer.from('fake-mp4-binary')
+    });
+    assert.equal(fallbackUpload.status, 201);
+    const fallbackBody = await fallbackUpload.json();
+    assert.match(fallbackBody.url, /^media\/uploads\/.*local-con-token\.mp4$/);
+  } finally {
+    process.env.BLOB_READ_WRITE_TOKEN = '';
+  }
+
+  // Noelia actualiza la promoción de Navidad sin borrar los videos guardados
+  const promoPut = await fetch(`${baseUrl}/api/videos`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-admin-key': 'clave-noelia-2026'
+    },
+    body: JSON.stringify({
+      holidayPromo: {
+        enabled: true,
+        snowEnabled: true,
+        regularPrice: '$950 USD',
+        promoPrice: '$480 USD',
+        savingsLabel: '🔥 AHORRAS $470 USD · HASTA EL 31 DE DICIEMBRE',
+        topBadge: '🎄 FELIZ NAVIDAD',
+        topMessage: '¡Felices fiestas te desea EDIFICAD!',
+        badge: '🎁 OFERTA FIN DE AÑO',
+        title: 'Promo especial de cierre de año',
+        description: 'Licencia oficial a $480 USD hasta el 31 de diciembre.',
+        benefits: ['Bono de capacitación', 'Soporte directo'],
+        deadline: '2026-12-31',
+        whatsappMessage: 'adquirir la promoción navideña de EDIFICAD a $480 USD'
+      }
+    })
+  });
+  assert.equal(promoPut.status, 200);
+  const promoSaved = await promoPut.json();
+  assert.equal(promoSaved.items.length, 1);
+  assert.equal(promoSaved.holidayPromo.title, 'Promo especial de cierre de año');
+  assert.equal(promoSaved.holidayPromo.promoPrice, '$480 USD');
+  assert.equal(promoSaved.holidayPromo.regularPrice, '$950 USD');
+  assert.equal(promoSaved.holidayPromo.benefits.length, 2);
+
+  // Actualizar videos después conserva intacta la promoción navideña
+  const rePutVideos = await fetch(`${baseUrl}/api/videos`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-admin-key': 'clave-alicia-2026'
+    },
+    body: JSON.stringify({
+      heroVideo: { src: uploaded.url, title: 'Portada actualizada', subtitle: 'Por Alicia' },
+      items: publicData.items
+    })
+  });
+  assert.equal(rePutVideos.status, 200);
+  const afterVideos = await rePutVideos.json();
+  assert.equal(afterVideos.holidayPromo.title, 'Promo especial de cierre de año');
+});
+
+test('Configuración de Vercel, modo Navidad y estilos responsivos íntegros', async () => {
+  const vercelRaw = await fs.readFile(new URL('../vercel.json', import.meta.url), 'utf8');
+  const vercelCfg = JSON.parse(vercelRaw);
+  assert.ok(Array.isArray(vercelCfg.builds), 'vercel.json debe conservar builds');
+  assert.ok(vercelCfg.builds.some((b) => b.use === '@vercel/static'));
+  assert.ok(vercelCfg.builds.some((b) => b.use === '@vercel/node'));
+  assert.ok(vercelCfg.builds.some((b) => b.src === 'api/media.js'));
+
+  const homeRes = await fetch(`${baseUrl}/`);
+  const homeHtml = await homeRes.text();
+  assert.ok(homeHtml.includes('id="holiday-topbar"'));
+  assert.ok(homeHtml.includes('id="promo-navidad"'));
+  assert.ok(homeHtml.includes('id="holiday-snow"'));
+
+  const adminRes = await fetch(`${baseUrl}/admin.html`);
+  const adminHtml = await adminRes.text();
+  assert.ok(adminHtml.includes('id="panel-holiday"'));
+
+  const stylesRes = await fetch(`${baseUrl}/styles.css`);
+  assert.equal(stylesRes.status, 200);
+  const css = await stylesRes.text();
+  assert.ok(css.includes('safe-area-inset-bottom'));
+  assert.ok(css.includes('[data-aspect="portrait"]'));
+  assert.ok(css.includes('.holiday-promo-card'));
 });

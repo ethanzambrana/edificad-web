@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=video3">
+  <link rel="stylesheet" href="admin.css?v=navidad2">
 </head>
 <body>
   <main class="shell">
@@ -52,6 +52,9 @@
       <nav class="main-tabs" aria-label="Secciones del panel">
         <button class="main-tab is-active" type="button" data-main-tab="videos">
           🎬 Videos de la web
+        </button>
+        <button class="main-tab" type="button" data-main-tab="holiday">
+          🎄 Navidad y Promos <span id="tab-holiday-state" class="tab-badge">ACTIVO</span>
         </button>
         <button class="main-tab" type="button" data-main-tab="suggestions">
           ✉️ Buzón de sugerencias <span id="tab-new-badge" class="tab-badge" hidden>0</span>
@@ -197,9 +200,120 @@
         <p id="inbox-error" class="error-msg" role="alert" aria-live="polite"></p>
         <div id="suggestions-list" class="suggestions-list"></div>
       </div>
+
+      <!-- ================================================================
+           PESTAÑA 3: NAVIDAD Y PROMOCIONES DE FIN DE AÑO
+           ================================================================ -->
+      <div id="panel-holiday" class="panel-stack" hidden>
+        <section class="card">
+          <div class="section-title-row">
+            <div>
+              <p class="eyebrow">CAMPAÑA DE TEMPORADA</p>
+              <h2>Saludo de Navidad y Oferta de Fin de Año</h2>
+              <p class="lead-sm">Desde aquí Noelia, Alicia o cualquier miembro del equipo puede cambiar el texto de la promoción, ajustar la fecha del contador o apagar el modo Navidad cuando terminen las fiestas.</p>
+            </div>
+          </div>
+
+          <form id="holiday-form" class="simple-form">
+            <div class="step-block">
+              <span class="step-label">1. Encendido y efectos visuales</span>
+              <div class="toggle-grid">
+                <label class="toggle-card">
+                  <input id="hol-enabled" type="checkbox" checked>
+                  <div>
+                    <strong>🎄 Mostrar modo Navidad y Oferta en la web</strong>
+                    <small>Si lo desmarcas y guardas, la página vuelve a su aspecto normal sin promos ni adornos.</small>
+                  </div>
+                </label>
+                <label class="toggle-card">
+                  <input id="hol-snow" type="checkbox" checked>
+                  <div>
+                    <strong>❄️ Mostrar nieve suave de fondo</strong>
+                    <small>Copos ligeros que no afectan la lectura ni los videos.</small>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="step-block">
+              <span class="step-label">2. Plantillas rápidas <small>(opcional, rellenan los textos con un toque)</small></span>
+              <div class="template-bar">
+                <button type="button" class="btn-ghost" id="tpl-christmas-btn">🎄 Cargar texto de Feliz Navidad</button>
+                <button type="button" class="btn-ghost" id="tpl-newyear-btn">🥂 Cargar texto de Fin de Año / Año Nuevo</button>
+              </div>
+            </div>
+
+            <div class="two-cols">
+              <label class="step-block">
+                <span class="step-label">3. Precio real (aparece tachado)</span>
+                <input id="hol-regular-price" type="text" maxlength="40" value="$950 USD" placeholder="Ej. $950 USD">
+              </label>
+
+              <label class="step-block">
+                <span class="step-label">4. Precio especial Navidad <small>(hasta la fecha límite)</small></span>
+                <input id="hol-promo-price" type="text" maxlength="40" value="$480 USD" placeholder="Ej. $480 USD">
+              </label>
+            </div>
+
+            <label class="step-block">
+              <span class="step-label">5. Sello de ahorro destacado</span>
+              <input id="hol-savings-label" type="text" maxlength="80" value="🔥 AHORRAS $470 USD · SOLO POR NAVIDAD HASTA EL 31 DE DICIEMBRE" placeholder="Ej. 🔥 AHORRAS $470 USD · HASTA EL 31 DE DICIEMBRE">
+            </label>
+
+            <div class="two-cols">
+              <label class="step-block">
+                <span class="step-label">6. Etiqueta de la barra superior</span>
+                <input id="hol-top-badge" type="text" maxlength="60" placeholder="🎄 PROMO NAVIDAD · HASTA EL 31 DE DICIEMBRE">
+              </label>
+
+              <label class="step-block">
+                <span class="step-label">7. Fecha de cierre automático <small>(al terminar este día se oculta sola)</small></span>
+                <input id="hol-deadline" type="date" value="2026-12-31">
+              </label>
+            </div>
+
+            <label class="step-block">
+              <span class="step-label">8. Mensaje navideño de la barra superior</span>
+              <input id="hol-top-msg" type="text" maxlength="190" placeholder="¡Feliz Navidad te desea EDIFICAD! Licencia a $480 USD (Precio real $950 USD) hasta el 31 de diciembre.">
+            </label>
+
+            <div class="two-cols">
+              <label class="step-block">
+                <span class="step-label">9. Etiqueta de la tarjeta de promoción</span>
+                <input id="hol-badge" type="text" maxlength="75" placeholder="🎁 OFERTA EXCLUSIVA DE NAVIDAD Y FIN DE AÑO">
+              </label>
+
+              <label class="step-block">
+                <span class="step-label">10. Mensaje que llegará a su WhatsApp</span>
+                <input id="hol-wa-msg" type="text" maxlength="240" placeholder="adquirir la promoción navideña de EDIFICAD a $480 USD (precio real $950 USD) válida hasta el 31 de diciembre">
+              </label>
+            </div>
+
+            <label class="step-block">
+              <span class="step-label">11. Título principal de la promoción</span>
+              <input id="hol-title" type="text" maxlength="150" placeholder="¡Feliz Navidad, colegas ingenieros! Llévate EDIFICAD a precio especial de cierre de año.">
+            </label>
+
+            <label class="step-block">
+              <span class="step-label">12. Detalle de la oferta</span>
+              <textarea id="hol-desc" rows="3" maxlength="480" placeholder="Describe la promoción de Navidad o Fin de Año..."></textarea>
+            </label>
+
+            <label class="step-block">
+              <span class="step-label">13. Puntos o beneficios incluidos <small>(escribe uno por línea, máximo 5)</small></span>
+              <textarea id="hol-benefits" rows="4" placeholder="Un beneficio por línea..."></textarea>
+            </label>
+
+            <div class="form-footer">
+              <button id="save-holiday-btn" class="btn-gold" type="submit">Guardar Navidad y Promo ahora →</button>
+              <span id="holiday-status" class="status-inline" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </section>
+      </div>
     </section>
   </main>
 
-  <script src="admin.js?v=video3"></script>
+  <script src="admin.js?v=navidad2"></script>
 </body>
 </html>

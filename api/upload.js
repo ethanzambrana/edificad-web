@@ -33,8 +33,12 @@ export default async function handler(request, response) {
     return response.status(405).json({ error: 'Método no permitido' });
   }
 
+  const contentType = String(request.headers['content-type'] || '').toLowerCase();
+  const isBlobClientProtocol =
+    contentType.includes('application/json') && !request.query?.filename;
+
   // Modo Vercel Blob: subida directa desde navegador (soporta archivos > 4.5 MB)
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  if (process.env.BLOB_READ_WRITE_TOKEN && isBlobClientProtocol) {
     try {
       const { handleUpload } = await import('@vercel/blob/client');
       const body = typeof request.body === 'string' ? JSON.parse(request.body) : request.body;

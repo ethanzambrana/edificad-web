@@ -21,6 +21,24 @@
     mobileMenu.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', closeMenu);
     });
+
+    document.addEventListener('click', (event) => {
+      if (!mobileMenu.hidden && !event.target.closest('.site-header')) {
+        closeMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !mobileMenu.hidden) {
+        closeMenu();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 960 && !mobileMenu.hidden) {
+        closeMenu();
+      }
+    });
   }
 
   /* --------------------------------------------------------------------------
@@ -155,6 +173,12 @@
         btn.setAttribute('aria-selected', String(active));
       });
       renderStage(tab.dataset.stage);
+      if (window.innerWidth < 640 && inspectorEl) {
+        const rect = inspectorEl.getBoundingClientRect();
+        if (rect.top > window.innerHeight * 0.72) {
+          inspectorEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }
     });
   });
   renderStage('modelado');
@@ -337,6 +361,12 @@
     });
 
     if (shouldPlay) {
+      if (window.innerWidth < 960 && cinemaScreen) {
+        const rect = cinemaScreen.getBoundingClientRect();
+        if (rect.top < 60 || rect.bottom > window.innerHeight) {
+          cinemaScreen.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
       mainVideo.play().catch(() => {});
     }
   };
@@ -371,12 +401,305 @@
 
   renderPlaylist(RANKED_VIDEOS);
 
-  // Cargar orden/videos publicados desde el panel (/api/videos) si existen
+  /* --------------------------------------------------------------------------
+     3.5. Modo Navidad y Oferta de Fin de Año (editable desde /admin.html)
+     -------------------------------------------------------------------------- */
+  const DEFAULT_HOLIDAY_PROMO = {
+    enabled: true,
+    snowEnabled: true,
+    autoExpire: true,
+    regularPrice: '$950 USD',
+    promoPrice: '$480 USD',
+    savingsLabel: '🔥 AHORRAS $470 USD · SOLO POR NAVIDAD HASTA EL 31 DE DICIEMBRE',
+    topBadge: '🎄 PROMO NAVIDAD · HASTA EL 31 DE DICIEMBRE',
+    topMessage:
+      '¡Feliz Navidad te desea EDIFICAD! Licencia oficial a solo $480 USD (Precio real $950 USD) válida únicamente hasta el 31 de diciembre.',
+    badge: '🎁 OFERTA EXCLUSIVA DE NAVIDAD Y FIN DE AÑO',
+    title: '¡Feliz Navidad, colegas ingenieros! Llévate EDIFICAD a precio especial de cierre de año.',
+    description:
+      'Solo por esta Navidad y hasta el 31 de diciembre, adquiere tu licencia de EDIFICAD a $480 USD en lugar de su precio real de $950 USD. Empieza el nuevo año diseñando edificios sismorresistentes, memorias y planos en minutos.',
+    benefits: [
+      'Precio exclusivo de Navidad: $480 USD (Precio real $950 USD — ahorras $470 USD)',
+      'Válido únicamente por cierre de año hasta el 31 de diciembre',
+      'Demostración personalizada en vivo aplicada a tus proyectos',
+      'Acompañamiento directo en instalación, activación y primeros modelos'
+    ],
+    deadline: '2026-12-31',
+    whatsappMessage:
+      'adquirir la promoción navideña de EDIFICAD a $480 USD (precio real $950 USD) válida hasta el 31 de diciembre'
+  };
+
+  let countdownTimer = null;
+  let snowFrameId = null;
+  let snowActive = false;
+
+  const snowCanvas = document.querySelector('#holiday-snow');
+  const startSnow = () => {
+    if (!snowCanvas || snowActive) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = snowCanvas.getContext('2d');
+    if (!ctx) return;
+
+    snowActive = true;
+    snowCanvas.hidden = false;
+    let width = 0;
+    let height = 0;
+    let flakes = [];
+
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      snowCanvas.width = width;
+      snowCanvas.height = height;
+      const count = width < 640 ? 28 : width < 1100 ? 44 : 60;
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.1 + 0.9,
+        vy: Math.random() * 0.65 + 0.3,
+        vx: (Math.random() - 0.5) * 0.35,
+        drift: Math.random() * Math.PI * 2,
+        alpha: Math.random() * 0.45 + 0.22
+      }));
+    };
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+
+    const tick = () => {
+      if (!snowActive) return;
+      if (!document.hidden) {
+        ctx.clearRect(0, 0, width, height);
+        for (const f of flakes) {
+          f.drift += 0.012;
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.drift) * 0.22;
+          if (f.y > height + 6) {
+            f.y = -6;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 6) f.x = -6;
+          if (f.x < -6) f.x = width + 6;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 250, 240, ${f.alpha})`;
+          ctx.fill();
+        }
+      }
+      snowFrameId = window.requestAnimationFrame(tick);
+    };
+
+    snowFrameId = window.requestAnimationFrame(tick);
+  };
+
+  const stopSnow = () => {
+    snowActive = false;
+    if (snowFrameId) {
+      window.cancelAnimationFrame(snowFrameId);
+      snowFrameId = null;
+    }
+    if (snowCanvas) {
+      const ctx = snowCanvas.getContext('2d');
+      ctx?.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      snowCanvas.hidden = true;
+    }
+  };
+
+  const formatDeadlineLabel = (isoDate) => {
+    try {
+      const [y, m, d] = String(isoDate).split('-').map(Number);
+      if (!y || !m || !d) return 'Válida por cierre de año';
+      const dateObj = new Date(y, m - 1, d);
+      const formatted = new Intl.DateTimeFormat('es-BO', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).format(dateObj);
+      return `Válida hasta el ${formatted}`;
+    } catch {
+      return 'Válida por cierre de año';
+    }
+  };
+
+  const startPromoCountdown = (isoDate, onExpire) => {
+    if (countdownTimer) clearInterval(countdownTimer);
+    const targetMs = Date.parse(`${isoDate}T23:59:59-04:00`);
+    const daysEl = document.querySelector('#cd-days');
+    const hoursEl = document.querySelector('#cd-hours');
+    const minsEl = document.querySelector('#cd-mins');
+    const secsEl = document.querySelector('#cd-secs');
+    if (!daysEl || !hoursEl || !minsEl || !secsEl || Number.isNaN(targetMs)) return;
+
+    const updateClock = () => {
+      const remaining = targetMs - Date.now();
+      if (remaining <= 0 && typeof onExpire === 'function') {
+        clearInterval(countdownTimer);
+        onExpire();
+        return;
+      }
+      const diff = Math.max(0, remaining);
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      daysEl.textContent = String(days).padStart(2, '0');
+      hoursEl.textContent = String(hours).padStart(2, '0');
+      minsEl.textContent = String(mins).padStart(2, '0');
+      secsEl.textContent = String(secs).padStart(2, '0');
+    };
+
+    updateClock();
+    countdownTimer = window.setInterval(updateClock, 1000);
+  };
+
+  const applyHolidayPromo = (rawPromo) => {
+    const promo = { ...DEFAULT_HOLIDAY_PROMO, ...(rawPromo || {}) };
+    const deadlineIso = promo.deadline || '2026-12-31';
+    const deadlineMs = Date.parse(`${deadlineIso}T23:59:59-04:00`);
+    const isExpired =
+      promo.autoExpire !== false && !Number.isNaN(deadlineMs) && Date.now() > deadlineMs;
+    const enabled = promo.enabled !== false && !isExpired;
+
+    document.body.classList.toggle('is-holiday-active', enabled);
+    document.body.classList.toggle('is-holiday-off', !enabled);
+
+    const toggleEls = [
+      document.querySelector('#holiday-topbar'),
+      document.querySelector('#promo-navidad'),
+      document.querySelector('#nav-promo-link'),
+      document.querySelector('#mobile-promo-link'),
+      document.querySelector('#brand-holiday-tag'),
+      document.querySelector('#holiday-topic-chip')
+    ];
+    toggleEls.forEach((el) => {
+      if (el) el.hidden = !enabled;
+    });
+
+    const fiestasDialog = document.querySelector('#fiestas');
+    const fiestasReopen = document.querySelector('#fiestas-abrir');
+    if (!enabled) {
+      if (fiestasDialog?.open) fiestasDialog.close();
+      if (fiestasReopen) fiestasReopen.hidden = true;
+      if (countdownTimer) clearInterval(countdownTimer);
+      stopSnow();
+      return;
+    }
+
+    if (fiestasReopen) fiestasReopen.hidden = false;
+
+    const topBadgeEl = document.querySelector('#holiday-top-badge');
+    const topMsgEl = document.querySelector('#holiday-top-msg');
+    const badgeEl = document.querySelector('#promo-badge');
+    const titleEl = document.querySelector('#promo-title');
+    const descEl = document.querySelector('#promo-desc');
+    const benefitsEl = document.querySelector('#promo-benefits');
+    const deadlineLabelEl = document.querySelector('#promo-deadline-label');
+    const priceBoxEl = document.querySelector('#promo-price-box');
+    const regPriceEl = document.querySelector('#promo-regular-price');
+    const offerPriceEl = document.querySelector('#promo-offer-price');
+    const savingsPillEl = document.querySelector('#promo-savings-pill');
+    const topCtaEl = document.querySelector('.holiday-topbar-cta');
+
+    if (topBadgeEl) topBadgeEl.textContent = promo.topBadge || DEFAULT_HOLIDAY_PROMO.topBadge;
+    if (topMsgEl) topMsgEl.textContent = promo.topMessage || DEFAULT_HOLIDAY_PROMO.topMessage;
+    if (badgeEl) badgeEl.textContent = promo.badge || DEFAULT_HOLIDAY_PROMO.badge;
+    if (titleEl) titleEl.textContent = promo.title || DEFAULT_HOLIDAY_PROMO.title;
+    if (descEl) descEl.textContent = promo.description || DEFAULT_HOLIDAY_PROMO.description;
+    if (deadlineLabelEl) deadlineLabelEl.textContent = formatDeadlineLabel(deadlineIso);
+
+    const hasPromoPrice = Boolean(String(promo.promoPrice ?? '').trim());
+    if (priceBoxEl) {
+      priceBoxEl.hidden = !hasPromoPrice;
+      if (hasPromoPrice) {
+        if (regPriceEl) {
+          regPriceEl.textContent = promo.regularPrice || '';
+          regPriceEl.parentElement.hidden = !String(promo.regularPrice || '').trim();
+        }
+        if (offerPriceEl) offerPriceEl.textContent = promo.promoPrice;
+        if (savingsPillEl) {
+          savingsPillEl.textContent = promo.savingsLabel || '';
+          savingsPillEl.hidden = !String(promo.savingsLabel || '').trim();
+        }
+      }
+    }
+    if (topCtaEl) {
+      topCtaEl.textContent = hasPromoPrice
+        ? `Aprovechar ${promo.promoPrice} 🎁 ↓`
+        : 'Ver oferta 🎁 ↓';
+    }
+
+    if (benefitsEl) {
+      const list =
+        Array.isArray(promo.benefits) && promo.benefits.length
+          ? promo.benefits
+          : DEFAULT_HOLIDAY_PROMO.benefits;
+      benefitsEl.replaceChildren();
+      list.forEach((text) => {
+        const li = document.createElement('li');
+        li.textContent = text;
+        benefitsEl.append(li);
+      });
+    }
+
+    const waBase = (promo.whatsappMessage || DEFAULT_HOLIDAY_PROMO.whatsappMessage).trim();
+    const waPhrase = waBase.charAt(0).toLowerCase() + waBase.slice(1);
+    const noeliaBtn = document.querySelector('#promo-wa-noelia');
+    const aliciaBtn = document.querySelector('#promo-wa-alicia');
+    if (noeliaBtn) {
+      const txt = `Hola Lic. Noelia Coca, ¡felices fiestas! Quisiera ${waPhrase}.`;
+      noeliaBtn.href = `https://wa.me/59173447992?text=${encodeURIComponent(txt)}`;
+      noeliaBtn.textContent = hasPromoPrice
+        ? `🎄 Solicitar promo ${promo.promoPrice} con Noelia ↗`
+        : '🎄 Consultar promo con Lic. Noelia ↗';
+    }
+    if (aliciaBtn) {
+      const txt = `Hola Lic. Alicia Morales, ¡felices fiestas! Quisiera ${waPhrase}.`;
+      aliciaBtn.href = `https://wa.me/59175770321?text=${encodeURIComponent(txt)}`;
+      aliciaBtn.textContent = hasPromoPrice
+        ? `🎁 Solicitar promo ${promo.promoPrice} con Alicia ↗`
+        : '🎁 Consultar promo con Lic. Alicia ↗';
+    }
+
+    if (fiestasDialog && rawPromo) {
+      const fiestasDesc = fiestasDialog.querySelector('.fiestas-oferta p');
+      const fiestasLink = fiestasDialog.querySelector('.fiestas-oferta a');
+      if (fiestasDesc && promo.description) fiestasDesc.textContent = promo.description;
+      if (fiestasLink && noeliaBtn) fiestasLink.href = noeliaBtn.href;
+    }
+
+    const chipEl = document.querySelector('#holiday-topic-chip');
+    if (chipEl) {
+      chipEl.dataset.topic = waBase.charAt(0).toUpperCase() + waBase.slice(1);
+      chipEl.textContent = hasPromoPrice
+        ? `🎄 Promo Navidad ${promo.promoPrice}`
+        : '🎄 Oferta Fin de Año';
+    }
+
+    startPromoCountdown(deadlineIso, () => {
+      if (promo.autoExpire !== false) {
+        applyHolidayPromo({ ...promo, enabled: false });
+      }
+    });
+    if (promo.snowEnabled !== false) {
+      startSnow();
+    } else {
+      stopSnow();
+    }
+  };
+
+  applyHolidayPromo(DEFAULT_HOLIDAY_PROMO);
+
+  // Cargar orden/videos y promo navideña publicados desde el panel (/api/videos) si existen
   (async () => {
     try {
       const response = await fetch('/api/videos', { cache: 'no-store' });
       if (!response.ok) return;
       const data = await response.json();
+
+      if (data?.holidayPromo && typeof data.holidayPromo === 'object') {
+        applyHolidayPromo(data.holidayPromo);
+      }
 
       const heroEl = document.querySelector('#hero-video');
       if (heroEl && data?.heroVideo?.src && heroEl.getAttribute('src') !== data.heroVideo.src) {

@@ -48,6 +48,54 @@ const sanitizeVideoItem = (item, index) => {
   };
 };
 
+const sanitizeHolidayPromo = (raw) => {
+  if (!raw || typeof raw !== 'object') return null;
+  const rawBenefits = Array.isArray(raw.benefits) ? raw.benefits : [];
+  const benefits = rawBenefits
+    .map((b) => cleanText(b, 120))
+    .filter(Boolean)
+    .slice(0, 5);
+  const rawDeadline = cleanText(raw.deadline, 32);
+  const deadline = /^\d{4}-\d{2}-\d{2}$/.test(rawDeadline) ? rawDeadline : '2026-12-31';
+
+  return {
+    enabled: raw.enabled !== false,
+    snowEnabled: raw.snowEnabled !== false,
+    autoExpire: raw.autoExpire !== false,
+    regularPrice:
+      typeof raw.regularPrice === 'string' ? cleanText(raw.regularPrice, 40) : '$950 USD',
+    promoPrice:
+      typeof raw.promoPrice === 'string' ? cleanText(raw.promoPrice, 40) : '$480 USD',
+    savingsLabel:
+      typeof raw.savingsLabel === 'string'
+        ? cleanText(raw.savingsLabel, 80)
+        : '🔥 AHORRAS $470 USD · SOLO POR NAVIDAD HASTA EL 31 DE DICIEMBRE',
+    topBadge: cleanText(raw.topBadge, 60) || '🎄 PROMO NAVIDAD · HASTA EL 31 DE DICIEMBRE',
+    topMessage:
+      cleanText(raw.topMessage, 190) ||
+      '¡Feliz Navidad te desea EDIFICAD! Licencia oficial a solo $480 USD (Precio real $950 USD) válida únicamente hasta el 31 de diciembre.',
+    badge: cleanText(raw.badge, 75) || '🎁 OFERTA EXCLUSIVA DE NAVIDAD Y FIN DE AÑO',
+    title:
+      cleanText(raw.title, 150) ||
+      '¡Feliz Navidad, colegas ingenieros! Llévate EDIFICAD a precio especial de cierre de año.',
+    description:
+      cleanText(raw.description, 480) ||
+      'Solo por esta Navidad y hasta el 31 de diciembre, adquiere tu licencia de EDIFICAD a $480 USD en lugar de su precio real de $950 USD. Empieza el nuevo año diseñando edificios sismorresistentes, memorias y planos en minutos.',
+    benefits: benefits.length
+      ? benefits
+      : [
+          'Precio exclusivo de Navidad: $480 USD (Precio real $950 USD — ahorras $470 USD)',
+          'Válido únicamente por cierre de año hasta el 31 de diciembre',
+          'Demostración personalizada en vivo aplicada a tus proyectos',
+          'Acompañamiento directo en instalación, activación y puesta en marcha'
+        ],
+    deadline,
+    whatsappMessage:
+      cleanText(raw.whatsappMessage, 240) ||
+      'adquirir la promoción navideña de EDIFICAD a $480 USD (precio real $950 USD) válida hasta el 31 de diciembre'
+  };
+};
+
 const parseBody = (request) => {
   if (request.body && typeof request.body === 'object') return request.body;
   if (typeof request.body === 'string' && request.body.trim()) {
@@ -66,9 +114,15 @@ export default async function handler(request, response) {
       response.setHeader('Cache-Control', 'no-store');
       const config = await readVideosConfig();
       if (!config) {
-        return response.status(200).json({ heroVideo: null, items: null });
+        return response.status(200).json({ heroVideo: null, items: null, holidayPromo: null });
       }
-      return response.status(200).json(config);
+      return response.status(200).json({
+        heroVideo: config.heroVideo ?? null,
+        items: config.items ?? null,
+        holidayPromo: config.holidayPromo ?? null,
+        updatedAt: config.updatedAt,
+        updatedBy: config.updatedBy
+      });
     }
 
     setNoStoreHeaders(response);
@@ -86,27 +140,42 @@ export default async function handler(request, response) {
     }
 
     const body = parseBody(request);
-    if (!body || !Array.isArray(body.items)) {
-      return response.status(400).json({ error: 'Formato de catálogo de videos inválido.' });
+    const hasItems = Array.isArray(body?.items);
+    const hasPromo = Boolean(body?.holidayPromo && typeof body.holidayPromo === 'object');
+
+    if (!body || (!hasItems && !hasPromo)) {
+      return response.status(400).json({ error: 'Formato de catálogo o promoción inválido.' });
     }
 
-    const items = body.items
-      .map((item, idx) => sanitizeVideoItem(item, idx))
-      .filter(Boolean)
-      .slice(0, 40);
+    const existing = (await readVideosConfig()) || {};
 
-    const heroSrc = safeMediaSrc(body.heroVideo?.src);
-    const heroVideo = heroSrc
-      ? {
-          src: heroSrc,
-          title: cleanText(body.heroVideo?.title, 120) || 'Presentación de EDIFICAD',
-          subtitle: cleanText(body.heroVideo?.subtitle, 120) || 'Video inicial'
-        }
-      : null;
+    let items = existing.items ?? null;
+    let heroVideo = existing.heroVideo ?? null;
+
+    if (hasItems) {
+      items = body.items
+        .map((item, idx) => sanitizeVideoItem(item, idx))
+        .filter(Boolean)
+        .slice(0, 40);
+
+      const heroSrc = safeMediaSrc(body.heroVideo?.src);
+      heroVideo = heroSrc
+        ? {
+            src: heroSrc,
+            title: cleanText(body.heroVideo?.title, 120) || 'Presentación de EDIFICAD',
+            subtitle: cleanText(body.heroVideo?.subtitle, 120) || 'Video inicial'
+          }
+        : null;
+    }
+
+    const holidayPromo = hasPromo
+      ? sanitizeHolidayPromo(body.holidayPromo)
+      : existing.holidayPromo ?? null;
 
     const saved = await writeVideosConfig({
       heroVideo,
       items,
+      holidayPromo,
       updatedAt: new Date().toISOString(),
       updatedBy: auth.label
     });

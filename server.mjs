@@ -197,12 +197,21 @@ export const createServer = () =>
       ) {
         const wrappedRes = enhanceResponse(res);
         req.query = Object.fromEntries(url.searchParams.entries());
-        if (url.pathname === '/api/upload' && req.method === 'POST') {
-          try {
-            req.rawBody = await readRawBody(req);
-          } catch {
-            wrappedRes.status(413).json({ error: 'El video excede el tamaño máximo permitido (120 MB).' });
-            return;
+        if (url.pathname === '/api/upload') {
+          if (req.method === 'POST') {
+            const isJsonUpload = String(req.headers['content-type'] || '')
+              .toLowerCase()
+              .includes('application/json');
+            try {
+              if (isJsonUpload && !req.query.filename) {
+                req.body = await readJsonBody(req);
+              } else {
+                req.rawBody = await readRawBody(req);
+              }
+            } catch {
+              wrappedRes.status(413).json({ error: 'El video excede el tamaño máximo permitido (120 MB).' });
+              return;
+            }
           }
           await uploadHandler(req, wrappedRes);
           return;
