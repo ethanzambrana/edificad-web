@@ -188,6 +188,50 @@
      -------------------------------------------------------------------------- */
   const RANKED_VIDEOS = [
     {
+      id: "conversatorio-edificad",
+      src: "media/conversatorio-edificad.mp4",
+      aspect: "portrait",
+      shortCategory: "CONVERSATORIO",
+      title: "Conversatorio de diseño sismorresistente",
+      desc: "Invitación al conversatorio de diseño sismorresistente y demostración práctica con EdifiCAD. Consulta próximas fechas con el equipo.",
+      tag: "CONVERSATORIO",
+      format: "VIDEO VERTICAL · 9:16",
+      points: ["CONVERSATORIO"]
+    },
+    {
+      id: "modelos-edificad",
+      src: "media/modelos-edificad.mp4",
+      aspect: "portrait",
+      shortCategory: "MODELADO 3D",
+      title: "Modelado de edificios en 3D",
+      desc: "Recorrido visual por modelos de distintos niveles, desde edificios convencionales hasta una torre de 20 pisos.",
+      tag: "MODELADO 3D",
+      format: "VIDEO VERTICAL · 9:16",
+      points: ["MODELADO 3D"]
+    },
+    {
+      id: "consulta-obra",
+      src: "media/consulta-obra.mp4",
+      aspect: "portrait",
+      shortCategory: "CONSULTA EN OBRA",
+      title: "¿Cuánto acero voy a comprar?",
+      desc: "Una consulta de obra y el recorrido desde el modelo estructural hasta los planos y la memoria de cálculo.",
+      tag: "CONSULTA EN OBRA",
+      format: "VIDEO VERTICAL · 9:16",
+      points: ["CONSULTA EN OBRA"]
+    },
+    {
+      id: "flujo-planos",
+      src: "media/flujo-planos.mp4",
+      aspect: "portrait",
+      shortCategory: "PLANOS Y MEMORIA",
+      title: "Del modelo a los planos de armaduras",
+      desc: "Visualización del flujo por niveles y de los planos de armaduras junto con la memoria de cálculo.",
+      tag: "PLANOS Y MEMORIA",
+      format: "VIDEO VERTICAL · 9:16",
+      points: ["PLANOS Y MEMORIA"]
+    },
+    {
       id: 'control-flechas-losas',
       src: 'media/control-flechas-losas.mp4',
       aspect: 'portrait',

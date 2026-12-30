@@ -2408,3 +2408,21 @@ body.is-holiday-off #fiestas-abrir {
     bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* Licencias y noticias */
+.campaign-section { padding: clamp(32px, 5vw, 72px) 0; background: #08172a; border-block: 1px solid #263c59; }
+.campaign-layout { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; align-items: stretch; }
+.campaign-main, .campaign-news { padding: clamp(22px, 3.5vw, 42px); border: 1px solid #29425e; border-radius: 16px; }
+.campaign-main { background: radial-gradient(ellipse at top right, #153c61, #0a1c32 65%); }
+.campaign-news { background: #0d2036; }
+.campaign-kicker { color: #f5b727; font: 600 .75rem 'JetBrains Mono', monospace; letter-spacing: .08em; }
+.campaign-main h2, .campaign-news h3 { font-family: 'Space Grotesk', sans-serif; line-height: 1.12; margin: 12px 0; }
+.campaign-main h2 { font-size: clamp(1.8rem, 3.5vw, 3.3rem); }
+.campaign-news h3 { font-size: clamp(1.35rem, 2.2vw, 2rem); }
+.campaign-layout p, .campaign-layout small { color: #b2c4d8; line-height: 1.6; }
+.campaign-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 12px; }
+.campaign-news a { display: inline-block; color: #ffd36a; margin: 14px 12px 0 0; font-weight: 600; }
+@media (max-width: 760px) {
+  .campaign-layout { grid-template-columns: 1fr; }
+  .campaign-actions .btn { width: 100%; justify-content: center; }
+}

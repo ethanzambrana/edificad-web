@@ -12,6 +12,42 @@
 
   const DEFAULT_VIDEOS = [
     {
+      id: "conversatorio-edificad",
+      src: "media/conversatorio-edificad.mp4",
+      aspect: "portrait",
+      shortCategory: "CONVERSATORIO",
+      title: "Conversatorio de diseño sismorresistente",
+      desc: "Invitación al conversatorio de diseño sismorresistente y demostración práctica con EdifiCAD. Consulta próximas fechas con el equipo.",
+      visible: true
+    },
+    {
+      id: "modelos-edificad",
+      src: "media/modelos-edificad.mp4",
+      aspect: "portrait",
+      shortCategory: "MODELADO 3D",
+      title: "Modelado de edificios en 3D",
+      desc: "Recorrido visual por modelos de distintos niveles, desde edificios convencionales hasta una torre de 20 pisos.",
+      visible: true
+    },
+    {
+      id: "consulta-obra",
+      src: "media/consulta-obra.mp4",
+      aspect: "portrait",
+      shortCategory: "CONSULTA EN OBRA",
+      title: "¿Cuánto acero voy a comprar?",
+      desc: "Una consulta de obra y el recorrido desde el modelo estructural hasta los planos y la memoria de cálculo.",
+      visible: true
+    },
+    {
+      id: "flujo-planos",
+      src: "media/flujo-planos.mp4",
+      aspect: "portrait",
+      shortCategory: "PLANOS Y MEMORIA",
+      title: "Del modelo a los planos de armaduras",
+      desc: "Visualización del flujo por niveles y de los planos de armaduras junto con la memoria de cálculo.",
+      visible: true
+    },
+    {
       id: 'control-flechas-losas',
       src: 'media/control-flechas-losas.mp4',
       aspect: 'portrait',
